@@ -183,10 +183,21 @@ body:not(.pagina-login) h4 {
   display: grid;
   place-items: center;
   padding: 32px 20px;
-  color: #17263a;
-  background: rgba(244, 240, 232, 0.88) !important;
+  color: var(--cor-textos-personalizada);
+  background: var(--fundo-personalizado) !important;
+  background-attachment: fixed;
   text-align: left;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Arial, sans-serif;
+}
+
+@media (max-width: 600px) {
+  .pagina-login {
+    background: var(--fundo-personalizado-mobile) !important;
+    background-attachment: fixed;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
 }
 
 .login-layout {
@@ -194,10 +205,10 @@ body:not(.pagina-login) h4 {
   width: min(100%, 900px);
   max-width: 430px;
   overflow: hidden;
-  border: 1px solid rgba(23, 38, 58, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 8px;
-  background: #fffdf8;
-  box-shadow: 0 24px 60px rgba(23, 38, 58, 0.18);
+  background: var(--cor-fundo-popup, var(--cor-fundo-intermediaria-pc));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
 .login-apresentacao {
@@ -205,13 +216,13 @@ body:not(.pagina-login) h4 {
   flex-direction: column;
   justify-content: center;
   padding: clamp(32px, 6vw, 72px);
-  color: #fffdf8;
-  background: linear-gradient(155deg, #173b4d 0%, #11253d 56%, #183347 100%);
+  color: var(--cor-textos-personalizada);
+  background: linear-gradient(155deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.55) 56%, rgba(0, 0, 0, 0.35) 100%), var(--fundo-personalizado);
 }
 
 .login-marca,
 .login-saudacao {
-  color: #d4a85f;
+  color: var(--cor-titulos-personalizada);
   font-family: Arial, sans-serif;
   font-size: 11px;
   font-weight: 700;
@@ -227,13 +238,14 @@ body:not(.pagina-login) h4 {
 }
 
 .login-apresentacao h1 em {
-  color: #e6bd75;
+  color: var(--cor-titulos-personalizada);
   font-weight: 400;
 }
 
 .login-apresentacao > p {
   max-width: 310px;
-  color: rgba(255, 253, 248, 0.75);
+  color: var(--cor-textos-personalizada);
+  opacity: 0.75;
   font-family: Arial, sans-serif;
   font-size: 15px;
   line-height: 1.6;
@@ -250,7 +262,7 @@ body:not(.pagina-login) h4 {
 }
 
 .login-destaque > span {
-  color: #e6bd75;
+  color: var(--cor-titulos-personalizada);
   font-size: 28px;
 }
 
@@ -266,7 +278,8 @@ body:not(.pagina-login) h4 {
 }
 
 .login-destaque small {
-  color: rgba(255, 253, 248, 0.58);
+  color: var(--cor-textos-personalizada);
+  opacity: 0.6;
   font-size: 12px;
 }
 
@@ -279,14 +292,15 @@ body:not(.pagina-login) h4 {
 
 .login-cabecalho h2 {
   margin: 10px 0 8px;
-  color: #17263a;
+  color: var(--cor-titulos-personalizada);
   font-size: 32px;
   font-weight: 400;
 }
 
 .login-cabecalho p {
   margin-bottom: 32px;
-  color: #69717b;
+  color: var(--cor-textos-personalizada);
+  opacity: 0.8;
   font-family: Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5;
@@ -313,7 +327,7 @@ body:not(.pagina-login) h4 {
 }
 
 .campo-login label {
-  color: #344356;
+  color: var(--cor-textos-personalizada);
   font-size: 13px;
   font-weight: 700;
 }
@@ -321,33 +335,39 @@ body:not(.pagina-login) h4 {
 .campo-login input {
   width: 100%;
   padding: 13px 14px;
-  border: 1px solid #d5d8d8;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 4px;
   outline: none;
-  color: #17263a;
-  background: #fff;
+  color: var(--cor-textos-personalizada);
+  background: rgba(255, 255, 255, 0.12);
   font: inherit;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 
+.campo-login input::placeholder {
+  color: var(--cor-textos-personalizada);
+  opacity: 0.55;
+}
+
 .campo-login input:focus {
-  border-color: #2d7180;
-  box-shadow: 0 0 0 3px rgba(45, 113, 128, 0.14);
+  border-color: var(--cor-botoes-personalizada, var(--secundary-color));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-botoes-personalizada, var(--secundary-color)) 30%, transparent);
 }
 
 .botao-link {
   margin: 0;
   padding: 0;
   border: 0;
-  color: #2d7180;
-  background: transparent;
+  color: var(--cor-botoes-personalizada, var(--secundary-color));
+  background: transparent !important;
   font-size: 12px;
 }
 
 .botao-link:hover {
-  color: #17263a;
+  color: var(--cor-titulos-personalizada);
+  background: transparent !important;
 }
 
 .botao-esqueci-senha {
@@ -357,7 +377,8 @@ body:not(.pagina-login) h4 {
 
 .ajuda-login {
   margin: -4px 0 0;
-  color: #69717b;
+  color: var(--cor-textos-personalizada);
+  opacity: 0.8;
   font-family: Arial, sans-serif;
   font-size: 12px;
   line-height: 1.5;
@@ -372,14 +393,15 @@ body:not(.pagina-login) h4 {
   margin: 4px 0 0;
   border: 0;
   border-radius: 4px;
-  color: #fffdf8;
-  background: #2d7180;
+  color: var(--cor-conteudo-botoes-personalizada, var(--primary-color)) !important;
+  background: var(--cor-botoes-personalizada, var(--secundary-color)) !important;
   font-size: 14px;
   font-weight: 700;
 }
 
 .botao-entrar:hover {
-  background: #245c69;
+  filter: brightness(1.1);
+  background: var(--cor-botoes-personalizada, var(--secundary-color)) !important;
 }
 
 .botao-entrar:disabled {
@@ -409,9 +431,9 @@ body:not(.pagina-login) h4 {
   display: none;
   margin: -4px 0 0;
   padding: 10px 12px;
-  border-left: 3px solid #b55742;
-  color: #8b3a2a;
-  background: #fdf0eb;
+  border-left: 3px solid #ff8a7a;
+  color: #ffb4a8;
+  background: rgba(0, 0, 0, 0.35);
   font-family: Arial, sans-serif;
   font-size: 12px;
   line-height: 1.4;
@@ -423,7 +445,8 @@ body:not(.pagina-login) h4 {
 
 .login-rodape {
   margin-top: 28px;
-  color: #8a9095;
+  color: var(--cor-textos-personalizada);
+  opacity: 0.7;
   font-family: Arial, sans-serif;
   font-size: 11px;
   text-align: center;
@@ -431,7 +454,7 @@ body:not(.pagina-login) h4 {
 
 .login-rodape a,
 .aceite-documentos a {
-  color: #2d7180;
+  color: var(--cor-titulos-personalizada);
   text-decoration: underline;
 }
 
@@ -439,7 +462,8 @@ body:not(.pagina-login) h4 {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  color: #69717b;
+  color: var(--cor-textos-personalizada);
+  opacity: 0.85;
   font-family: Arial, sans-serif;
   font-size: 12px;
   line-height: 1.5;
@@ -457,14 +481,15 @@ body:not(.pagina-login) h4 {
   margin: 18px 0 0;
   padding: 0;
   border: 0;
-  color: #2d7180;
-  background: transparent;
+  color: var(--cor-titulos-personalizada);
+  background: transparent !important;
   font-family: Arial, sans-serif;
   font-size: 12px;
 }
 
 .botao-alternar:hover {
-  color: #17263a;
+  color: var(--cor-textos-personalizada);
+  background: transparent !important;
 }
 
 .form-cadastro[hidden],
@@ -475,26 +500,27 @@ body:not(.pagina-login) h4 {
 .pagina-documento {
   margin: 0;
   padding: 32px 20px;
-  color: #17263a;
-  background: #f4f0e8;
+  color: var(--cor-textos-personalizada);
+  background: var(--fundo-personalizado);
+  background-attachment: fixed;
   text-align: left;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Arial, sans-serif;
 }
 
 .documento-shell {
   width: min(100%, 860px);
   margin: 0 auto;
   padding: clamp(28px, 5vw, 56px);
-  border: 1px solid rgba(23, 38, 58, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 8px;
-  background: #fffdf8;
-  box-shadow: 0 24px 60px rgba(23, 38, 58, 0.14);
+  background: var(--cor-fundo-popup, var(--cor-fundo-intermediaria-pc));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
 .documento-voltar {
   display: inline-block;
   margin-bottom: 34px;
-  color: #2d7180;
+  color: var(--cor-titulos-personalizada);
   font-family: Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -507,21 +533,22 @@ body:not(.pagina-login) h4 {
 
 .documento-cabecalho h1 {
   margin: 12px 0 10px;
-  color: #17263a;
+  color: var(--cor-titulos-personalizada);
   font-size: clamp(30px, 5vw, 46px);
   font-weight: 400;
   line-height: 1.1;
 }
 
 .documento-cabecalho p {
-  color: #69717b;
+  color: var(--cor-textos-personalizada);
+  opacity: 0.8;
   font-family: Arial, sans-serif;
   font-size: 14px;
   line-height: 1.6;
 }
 
 .documento-conteudo {
-  color: #344356;
+  color: var(--cor-textos-personalizada);
   font-family: Arial, sans-serif;
   font-size: 15px;
   line-height: 1.7;
@@ -533,8 +560,8 @@ body:not(.pagina-login) h4 {
 
 .documento-conteudo h2 {
   margin-bottom: 8px;
-  color: #17263a;
-  font-family: Georgia, "Times New Roman", serif;
+  color: var(--cor-titulos-personalizada);
+  font-family: inherit;
   font-size: 20px;
   font-weight: 700;
 }
@@ -546,8 +573,9 @@ body:not(.pagina-login) h4 {
 .documento-atualizacao {
   margin-top: 34px;
   padding-top: 20px;
-  border-top: 1px solid rgba(23, 38, 58, 0.12);
-  color: #69717b;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--cor-textos-personalizada);
+  opacity: 0.8;
   font-size: 13px;
 }
 
