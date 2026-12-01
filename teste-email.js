@@ -2,7 +2,7 @@ require("dotenv").config();
 const nodemailer = require("nodemailer");
 
 const usuario = String(process.env.SMTP_USER || "").trim();
-const senha = String(process.env.SMTP_PASS || "");
+const senha = String(process.env.SMTP_PASS || "").replace(/\s+/g, "");
 const remetente = String(
   process.env.SMTP_FROM || process.env.SMTP_USER || process.env.EMAIL_FROM || "",
 ).trim();

@@ -380,7 +380,7 @@ body:not(.pagina-login) h4 {
 }
 
 .ajuda-login {
-  margin: -4px 0 0;
+  margin: 0;
   color: var(--cor-textos-personalizada);
   opacity: 0.8;
   font-family: Arial, sans-serif;
@@ -433,7 +433,7 @@ body:not(.pagina-login) h4 {
 
 .mensagem-login {
   display: none;
-  margin: -4px 0 0;
+  margin: -4px 0 12px;
   padding: 10px 12px;
   border-left: 3px solid #ff8a7a;
   color: #ffb4a8;
@@ -499,6 +499,12 @@ body:not(.pagina-login) h4 {
 .form-cadastro[hidden],
 #form-login[hidden] {
   display: none;
+}
+
+.form-cadastro:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .pagina-documento {

@@ -63,7 +63,11 @@ function responderErro(res, status, mensagem) {
 function criarTransportadorEmail() {
   const host = String(process.env.SMTP_HOST || "").trim();
   const usuario = String(process.env.SMTP_USER || "").trim();
-  const senha = String(process.env.SMTP_PASS || "");
+  const senhaConfigurada = String(process.env.SMTP_PASS || "");
+  const senha =
+    host.toLowerCase() === "smtp.gmail.com"
+      ? senhaConfigurada.replace(/\s+/g, "")
+      : senhaConfigurada;
 
   if (!host || !usuario || !senha || !EMAIL_REMETENTE) {
     throw new ErroAplicacao(
@@ -173,9 +177,8 @@ async function enviarLinkRecuperacao(email, link) {
     }
   }
 
-  const transportador = criarTransportadorEmail();
-
   try {
+    const transportador = criarTransportadorEmail();
     await transportador.sendMail({
       from: EMAIL_REMETENTE,
       to: email,
@@ -183,6 +186,10 @@ async function enviarLinkRecuperacao(email, link) {
       text: texto,
     });
   } catch (erro) {
+    if (erro instanceof ErroAplicacao) {
+      throw erro;
+    }
+
     console.error("Falha ao enviar email de recuperação:", erro);
     throw new ErroAplicacao(
       "Não foi possível enviar o email de recuperação. Verifique a configuração do SMTP.",
@@ -580,17 +587,6 @@ async function verificarNotificacoesAgendadas() {
   }
 }
 
-const temporizadorNotificacoes = setInterval(() => {
-  verificarNotificacoesAgendadas().catch((erro) => {
-    console.error("Erro ao verificar notificações:", erro);
-  });
-}, 30000);
-temporizadorNotificacoes.unref();
-
-verificarNotificacoesAgendadas().catch((erro) => {
-  console.error("Erro ao iniciar verificação de notificações:", erro);
-});
-
 function normalizarOrdemDoUsuario(usuarioId) {
   const obras = db
     .prepare(
@@ -791,6 +787,17 @@ for (const coluna of [
     }
   }
 }
+
+const temporizadorNotificacoes = setInterval(() => {
+  verificarNotificacoesAgendadas().catch((erro) => {
+    console.error("Erro ao verificar notificações:", erro);
+  });
+}, 30000);
+temporizadorNotificacoes.unref();
+
+verificarNotificacoesAgendadas().catch((erro) => {
+  console.error("Erro ao iniciar verificação de notificações:", erro);
+});
 
 function usuarioEhAdministrador(usuario) {
   return Boolean(
