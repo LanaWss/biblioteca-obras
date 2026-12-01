@@ -4,7 +4,7 @@ const nodemailer = require("nodemailer");
 const usuario = String(process.env.SMTP_USER || "").trim();
 const senha = String(process.env.SMTP_PASS || "");
 const remetente = String(
-  process.env.EMAIL_FROM || process.env.SMTP_FROM || "",
+  process.env.SMTP_FROM || process.env.SMTP_USER || process.env.EMAIL_FROM || "",
 ).trim();
 
 const variantes = [

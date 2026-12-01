@@ -296,24 +296,36 @@ async function sincronizarConfiguracoesCardsComServidor() {
 
   sincronizacaoCardsPendente = (async () => {
     try {
-      const resposta = await fetch("/configuracoes-cards", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          configuracoes: obterConfiguracoesCards(),
-        }),
-      });
+      while (true) {
+        const configuracoes = obterConfiguracoesCards();
+        const configuracoesEnviadas = JSON.stringify(configuracoes);
+        const resposta = await fetch("/configuracoes-cards", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            configuracoes,
+          }),
+        });
 
-      if (!resposta.ok) {
-        const resultado = await resposta.json().catch(() => ({}));
-        mostrarMensagem(
-          resultado.erro ||
-            "Não foi possível sincronizar as capas para outros dispositivos.",
-          "erro",
-        );
+        if (!resposta.ok) {
+          const resultado = await resposta.json().catch(() => ({}));
+          mostrarMensagem(
+            resultado.erro ||
+              "Não foi possível sincronizar as capas para outros dispositivos.",
+            "erro",
+          );
+          return;
+        }
+
+        if (
+          configuracoesEnviadas ===
+          JSON.stringify(obterConfiguracoesCards())
+        ) {
+          return;
+        }
       }
     } catch {
       // Offline: o localStorage continua como fonte local e tenta de novo depois.
@@ -348,8 +360,8 @@ async function carregarConfiguracoesCardsDoServidor() {
     }
 
     const locais = obterConfiguracoesCards();
-    // Mescla: o servidor é a base e o local vence (permite editar offline).
-    const mesclado = { ...doServidor, ...locais };
+    // O servidor vence conflitos; configurações locais ausentes são migradas.
+    const mesclado = { ...locais, ...doServidor };
 
     if (JSON.stringify(mesclado) !== JSON.stringify(locais)) {
       localStorage.setItem(

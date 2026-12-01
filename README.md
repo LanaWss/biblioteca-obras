@@ -53,13 +53,14 @@ PORT=3000
 NODE_ENV=development
 APP_URL=http://localhost:3000
 ADMIN_EMAIL=seu-email@exemplo.com
-SMTP_HOST=smtp.exemplo.com
+SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=seu-email@exemplo.com
-SMTP_PASS=sua-senha-ou-chave-de-app
-SMTP_FROM=seu-email@exemplo.com
+SMTP_SECURE=false
+SMTP_USER=seu-email@gmail.com
+SMTP_PASS=sua-senha-de-app-do-google
+SMTP_FROM=seu-email@gmail.com
 RESEND_API_KEY=
-EMAIL_FROM=onboarding@resend.dev
+EMAIL_FROM=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 ```
@@ -72,6 +73,10 @@ node gerar-vapid.js
 
 Copie a chave pública para `VAPID_PUBLIC_KEY` e a chave privada para `VAPID_PRIVATE_KEY`.
 
+Para usar seu próprio endereço Gmail nos emails de recuperação, gere uma senha de app na conta Google (com a verificação em duas etapas ativada) e use-a em `SMTP_PASS`. Não use a senha normal da conta. Para outro provedor, substitua `SMTP_HOST`, porta e credenciais pelos dados SMTP dele.
+
+Ao usar SMTP, deixe `RESEND_API_KEY` e `BREVO_API_KEY` vazias; se uma dessas chaves estiver definida, o serviço correspondente será usado no lugar do SMTP. `EMAIL_FROM` é destinado ao Resend/Brevo; no SMTP, use `SMTP_FROM`.
+
 ### Variáveis de ambiente
 
 | Variável | Obrigatória | Descrição |
@@ -83,6 +88,7 @@ Copie a chave pública para `VAPID_PUBLIC_KEY` e a chave privada para `VAPID_PRI
 | `APP_URL` | Para recuperação de senha | URL pública da aplicação usada nos links de redefinição |
 | `SMTP_HOST` | Para recuperação de senha | Servidor SMTP usado para enviar emails |
 | `SMTP_PORT` | Para recuperação de senha | Porta SMTP. O padrão é `587` |
+| `SMTP_SECURE` | Não | Use `true` para SSL direto (normalmente porta `465`) ou `false` para STARTTLS (normalmente porta `587`) |
 | `SMTP_USER` | Para recuperação de senha | Usuário da conta SMTP |
 | `SMTP_PASS` | Para recuperação de senha | Senha ou chave de aplicativo da conta SMTP |
 | `SMTP_FROM` | Para recuperação de senha | Endereço exibido como remetente |

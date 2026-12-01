@@ -98,7 +98,6 @@
 :root {
   font-family: Arial, sans-serif;
   font-size: 16px;
-  margin: 20px;
   --primary-color: #ffffff;
   --secundary-color: #5091eb;
   --fundo-personalizado: linear-gradient(135deg, #17448c, #196cf3, #404cf7, #0a0253);
@@ -154,6 +153,11 @@ body {
   text-align: center;
   background-attachment: fixed;
   font-family: var(--fonte-textos-personalizada);
+}
+
+body:not(.pagina-login) {
+  min-height: calc(100vh - 40px);
+  margin: 20px;
 }
 
 @media (max-width: 600px) {

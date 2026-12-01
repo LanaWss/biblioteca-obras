@@ -18,10 +18,13 @@ const VERSAO_PRIVACIDADE = "1.0";
 const TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024;
 const TAMANHO_MAXIMO_FOTO_PERFIL = 2 * 1024 * 1024;
 const EMAIL_ADMINISTRADOR = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-const EMAIL_REMETENTE = String(
-  process.env.EMAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER || "",
-).trim();
 const RESEND_API_KEY = String(process.env.RESEND_API_KEY || "").trim();
+const BREVO_API_KEY = String(process.env.BREVO_API_KEY || "").trim();
+const EMAIL_REMETENTE = String(
+  BREVO_API_KEY || RESEND_API_KEY
+    ? process.env.EMAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER || ""
+    : process.env.SMTP_FROM || process.env.SMTP_USER || process.env.EMAIL_FROM || "",
+).trim();
 const SEGREDO_JWT =
   String(process.env.JWT_SECRET || "").trim() ||
   (process.env.NODE_ENV === "production"
@@ -30,7 +33,10 @@ const SEGREDO_JWT =
       })()
     : crypto.randomBytes(32).toString("hex"));
 
-app.use(express.json({ limit: "10mb" }));
+app.use((req, res, next) => {
+  const limite = req.path === "/configuracoes-cards" ? "40mb" : "10mb";
+  express.json({ limit: limite })(req, res, next);
+});
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
@@ -100,6 +106,38 @@ async function enviarLinkRecuperacao(email, link) {
     "Se você não solicitou essa recuperação, ignore este email.",
   ].join("\n");
 
+  if (BREVO_API_KEY) {
+    try {
+      const resposta = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": BREVO_API_KEY,
+          "Content-Type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({
+          sender: { email: EMAIL_REMETENTE, name: "Biblioteca de Obras" },
+          to: [{ email }],
+          subject: "Redefinição de senha - Biblioteca de Obras",
+          textContent: texto,
+        }),
+      });
+
+      if (!resposta.ok) {
+        const detalhe = await resposta.text();
+        throw new Error(`Brevo HTTP ${resposta.status}: ${detalhe}`);
+      }
+
+      return;
+    } catch (erro) {
+      console.error("Falha ao enviar email pela API do Brevo:", erro);
+      throw new ErroAplicacao(
+        "Não foi possível enviar o email de recuperação pelo Brevo.",
+        503,
+      );
+    }
+  }
+
   if (RESEND_API_KEY) {
     try {
       const resposta = await fetch("https://api.resend.com/emails", {
@@ -109,7 +147,11 @@ async function enviarLinkRecuperacao(email, link) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: EMAIL_REMETENTE,
+          // Sem domínio verificado na Resend, só é permitido enviar
+          // do remetente de teste para o dono da conta.
+          from: process.env.RESEND_ONBOARDING === "true"
+            ? "onboarding@resend.dev"
+            : EMAIL_REMETENTE,
           to: [email],
           subject: "Redefinição de senha - Biblioteca de Obras",
           text: texto,

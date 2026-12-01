@@ -55,6 +55,28 @@ function headersComToken() {
   };
 }
 
+test("PUT /configuracoes-cards deve sincronizar capas maiores que 10 MB", async () => {
+  const configuracoes = {
+    "capa-grande": {
+      capaArquivo: `data:image/png;base64,${"A".repeat(10 * 1024 * 1024)}`,
+    },
+  };
+
+  const respostaSalvamento = await fetch(`${baseUrl}/configuracoes-cards`, {
+    method: "PUT",
+    headers: headersComToken(),
+    body: JSON.stringify({ configuracoes }),
+  });
+  const respostaConsulta = await fetch(`${baseUrl}/configuracoes-cards`, {
+    headers: headersComToken(),
+  });
+  const salvas = await respostaConsulta.json();
+
+  assert.strictEqual(respostaSalvamento.status, 200);
+  assert.strictEqual(respostaConsulta.status, 200);
+  assert.strictEqual(salvas["capa-grande"].capaArquivo, configuracoes["capa-grande"].capaArquivo);
+});
+
 async function criarObra(dados) {
   const resposta = await fetch(`${baseUrl}/obras`, {
     method: "POST",
