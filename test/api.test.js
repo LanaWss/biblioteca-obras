@@ -55,6 +55,26 @@ function headersComToken() {
   };
 }
 
+test("PATCH /perfil deve salvar filtros de fundo para PC e celular", async () => {
+  const configuracoesVisuais = {
+    tipoFiltroFundoPc: "aurora",
+    filtroFundoPc: "#112233",
+    opacidadeFiltroFundoPc: 35,
+    tipoFiltroFundoCelular: "cinema",
+    filtroFundoCelular: "#445566",
+    opacidadeFiltroFundoCelular: 60,
+  };
+  const respostaSalvamento = await fetch(`${baseUrl}/perfil`, {
+    method: "PATCH",
+    headers: headersComToken(),
+    body: JSON.stringify({ configuracoesVisuais }),
+  });
+  const perfilSalvo = await respostaSalvamento.json();
+
+  assert.strictEqual(respostaSalvamento.status, 200);
+  assert.deepStrictEqual(perfilSalvo.configuracoesVisuais, configuracoesVisuais);
+});
+
 test("PUT /configuracoes-cards deve sincronizar capas maiores que 10 MB", async () => {
   const configuracoes = {
     "capa-grande": {

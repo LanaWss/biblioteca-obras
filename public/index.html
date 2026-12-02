@@ -4,7 +4,7 @@
 <head>
   <title>Biblioteca de Obras</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="style.css?v=77" />
+  <link rel="stylesheet" href="style.css?v=81" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="icon" href="icone.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -518,8 +518,8 @@
           <h3>Sendo trabalhado:</h3>
           <li>APK do site.</li>
           <br>
-          </p><strong>V 20.9.6</strong></p>
-          <p><i>Atualização feita em 01/12/2026</i></p>
+          </p><strong>V 20.9.7</strong></p>
+          <p><i>Atualização feita em 02/12/2026</i></p>
         </ul>
       </div>
     </div>
@@ -585,6 +585,33 @@
 
         <div class="perfil-secao perfil-categoria-conteudo" data-perfil-conteudo="visual" hidden>
           <h3>Opções visuais</h3>
+          <h4 class="perfil-subsecao-titulo">Filtro de fundo no PC</h4>
+          <label for="tipo-filtro-fundo-pc">Tipo de filtro</label>
+          <select id="tipo-filtro-fundo-pc">
+            <option value="personalizado">Personalizado</option>
+            <option value="nenhum">Sem filtro</option>
+            <option value="gradiente">Gradiente</option>
+            <option value="escuro">Escuro</option>
+            <option value="claro">Claro</option>
+            <option value="quente">Quente</option>
+            <option value="frio">Frio</option>
+            <option value="sepia">Sépia</option>
+            <option value="roxo">Roxo</option>
+            <option value="rosa">Rosa</option>
+            <option value="oceano">Oceano</option>
+            <option value="verde">Verde</option>
+            <option value="dourado">Dourado</option>
+            <option value="vintage">Vintage</option>
+            <option value="cinema">Cinema</option>
+            <option value="aurora">Aurora</option>
+            <option value="neon">Neon</option>
+            <option value="vinheta">Vinheta</option>
+          </select>
+          <label for="cor-filtro-fundo-pc">Cor do filtro personalizado</label>
+          <input type="color" id="cor-filtro-fundo-pc" value="#000000" />
+          <label for="intensidade-filtro-fundo-pc">Intensidade do filtro personalizado</label>
+          <input type="range" id="intensidade-filtro-fundo-pc" min="0" max="80" value="0" />
+          <p class="perfil-ajuda">A cor e a intensidade são usadas quando o tipo Personalizado está selecionado.</p>
           <label for="cor-fundo-inicio">Cor inicial do fundo</label>
           <input type="color" id="cor-fundo-inicio" value="#196cf3" />
           <label for="cor-fundo-intermediaria">Cor intermediária do fundo</label>
@@ -619,6 +646,33 @@
           <label for="imagem-fundo-celular">Imagem de fundo no celular</label>
           <input id="imagem-fundo-celular" type="file" accept="image/png,image/jpeg,image/webp" />
           <p id="imagem-fundo-celular-status" class="perfil-ajuda"></p>
+          <h4 class="perfil-subsecao-titulo">Filtro de fundo no celular</h4>
+          <label for="tipo-filtro-fundo-celular">Tipo de filtro</label>
+          <select id="tipo-filtro-fundo-celular">
+            <option value="personalizado">Personalizado</option>
+            <option value="nenhum">Sem filtro</option>
+            <option value="gradiente">Gradiente</option>
+            <option value="escuro">Escuro</option>
+            <option value="claro">Claro</option>
+            <option value="quente">Quente</option>
+            <option value="frio">Frio</option>
+            <option value="sepia">Sépia</option>
+            <option value="roxo">Roxo</option>
+            <option value="rosa">Rosa</option>
+            <option value="oceano">Oceano</option>
+            <option value="verde">Verde</option>
+            <option value="dourado">Dourado</option>
+            <option value="vintage">Vintage</option>
+            <option value="cinema">Cinema</option>
+            <option value="aurora">Aurora</option>
+            <option value="neon">Neon</option>
+            <option value="vinheta">Vinheta</option>
+          </select>
+          <label for="cor-filtro-fundo-celular">Cor do filtro personalizado</label>
+          <input type="color" id="cor-filtro-fundo-celular" value="#000000" />
+          <label for="intensidade-filtro-fundo-celular">Intensidade do filtro personalizado</label>
+          <input type="range" id="intensidade-filtro-fundo-celular" min="0" max="80" value="0" />
+          <p class="perfil-ajuda">A cor e a intensidade são usadas quando o tipo Personalizado está selecionado.</p>
           <label for="cor-fundo-celular-inicio">Cor inicial no celular</label>
           <input type="color" id="cor-fundo-celular-inicio" value="#17448c" />
           <label for="cor-fundo-celular-intermediaria">Cor intermediária no celular</label>
@@ -738,8 +792,8 @@
       <div class="perfil-acoes">
         <button id="salvar-perfil" type="button">Salvar alterações</button>
         <button id="restaurar-visuais" type="button">Restaurar visuais</button>
+        <button id="botao-sair" type="button">Sair</button>
       </div>
-      <button id="botao-sair">Sair</button>
     </div>
   </div>
 
@@ -1001,6 +1055,18 @@
           <option value="frio">Frio</option>
           <option value="neon">Neon</option>
           <option value="vinheta">Vinheta</option>
+          <option value="sepia">Sépia</option>
+          <option value="preto-branco">Preto e branco</option>
+          <option value="invertido">Negativo</option>
+          <option value="contraste">Alto contraste</option>
+          <option value="roxo">Roxo</option>
+          <option value="rosa">Rosa</option>
+          <option value="oceano">Oceano</option>
+          <option value="verde">Verde</option>
+          <option value="dourado">Dourado</option>
+          <option value="vintage">Vintage</option>
+          <option value="cinema">Cinema</option>
+          <option value="aurora">Aurora</option>
         </select>
 
         <label for="capa-url-card">Capa de fundo por link</label>
@@ -1070,7 +1136,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=52"></script>
+  <script src="script.js?v=55"></script>
 </body>
 
 </html>

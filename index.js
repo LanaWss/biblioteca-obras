@@ -1221,6 +1221,13 @@ app.patch("/perfil", verificarToken, async (req, res) => {
       fundoCelularTransicao2: configuracoesVisuais.fundoCelularTransicao2,
       fundoCelularTransicao3: configuracoesVisuais.fundoCelularTransicao3,
       fundoCelularFim: configuracoesVisuais.fundoCelularFim,
+      filtroFundoPc: configuracoesVisuais.filtroFundoPc,
+      opacidadeFiltroFundoPc: configuracoesVisuais.opacidadeFiltroFundoPc,
+      tipoFiltroFundoPc: configuracoesVisuais.tipoFiltroFundoPc,
+      filtroFundoCelular: configuracoesVisuais.filtroFundoCelular,
+      opacidadeFiltroFundoCelular:
+        configuracoesVisuais.opacidadeFiltroFundoCelular,
+      tipoFiltroFundoCelular: configuracoesVisuais.tipoFiltroFundoCelular,
       estiloFundoPc: configuracoesVisuais.estiloFundoPc,
       estiloFundoCelular: configuracoesVisuais.estiloFundoCelular,
       modoFundoPc: configuracoesVisuais.modoFundoPc,

@@ -91,6 +91,39 @@ function migrarCartoesLegado() {
 }
 
 const chaveConfiguracoesCards = "configuracoes-cards";
+const filtrosFundoPredefinidos = {
+  gradiente:
+    "linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.18) 24%, rgba(0, 0, 0, 0.04) 48%, rgba(0, 0, 0, 0.2) 72%, rgba(0, 0, 0, 0.62) 100%)",
+  nenhum: "transparent",
+  escuro: "rgba(0, 0, 0, 0.72)",
+  claro: "rgba(255, 255, 255, 0.42)",
+  quente:
+    "linear-gradient(180deg, rgba(255, 126, 62, 0.62), rgba(132, 32, 12, 0.7))",
+  frio:
+    "linear-gradient(180deg, rgba(54, 153, 255, 0.58), rgba(18, 30, 103, 0.72))",
+  neon:
+    "linear-gradient(135deg, rgba(255, 0, 153, 0.55), rgba(0, 229, 255, 0.55))",
+  vinheta:
+    "radial-gradient(circle, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.78) 100%)",
+  sepia:
+    "linear-gradient(135deg, rgba(87, 47, 17, 0.62), rgba(231, 183, 107, 0.46))",
+  roxo:
+    "linear-gradient(135deg, rgba(71, 23, 140, 0.66), rgba(181, 91, 255, 0.38))",
+  rosa:
+    "linear-gradient(135deg, rgba(156, 20, 86, 0.58), rgba(255, 153, 204, 0.48))",
+  oceano:
+    "linear-gradient(135deg, rgba(0, 58, 112, 0.7), rgba(47, 190, 205, 0.42))",
+  verde:
+    "linear-gradient(135deg, rgba(12, 76, 43, 0.68), rgba(117, 204, 93, 0.42))",
+  dourado:
+    "linear-gradient(135deg, rgba(115, 73, 10, 0.68), rgba(255, 203, 81, 0.45))",
+  vintage:
+    "linear-gradient(180deg, rgba(100, 65, 36, 0.46), rgba(224, 177, 123, 0.4))",
+  cinema:
+    "linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, transparent 32%, transparent 68%, rgba(0, 0, 0, 0.72) 100%)",
+  aurora:
+    "linear-gradient(135deg, rgba(0, 121, 104, 0.5), rgba(99, 39, 177, 0.54), rgba(33, 146, 205, 0.42))",
+};
 const configuracaoCardPadrao = {
   tipoFiltro: "",
   capaUrl: "",
@@ -200,6 +233,7 @@ function aplicarConfiguracaoCard(card, configuracao) {
     card.style.removeProperty("--card-cor-barra-progresso");
     card.style.removeProperty("--card-filtro-fundo");
     card.style.removeProperty("--card-filtro-opacidade");
+    card.style.removeProperty("--card-filtro-imagem");
     card.style.removeProperty("--card-desfoque");
     card.style.removeProperty("--card-saturacao");
     card.style.removeProperty("--card-brilho");
@@ -207,17 +241,18 @@ function aplicarConfiguracaoCard(card, configuracao) {
   }
 
   const filtros = {
-    gradiente:
-      "linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.18) 24%, rgba(0, 0, 0, 0.04) 48%, rgba(0, 0, 0, 0.2) 72%, rgba(0, 0, 0, 0.62) 100%)",
+    ...filtrosFundoPredefinidos,
     solido: configuracao.filtroCor,
-    nenhum: "transparent",
-    escuro: "rgba(0, 0, 0, 0.72)",
-    claro: "rgba(255, 255, 255, 0.42)",
-    quente: "linear-gradient(180deg, rgba(255, 126, 62, 0.62), rgba(132, 32, 12, 0.7))",
-    frio: "linear-gradient(180deg, rgba(54, 153, 255, 0.58), rgba(18, 30, 103, 0.72))",
-    neon: "linear-gradient(135deg, rgba(255, 0, 153, 0.55), rgba(0, 229, 255, 0.55))",
-    vinheta:
-      "radial-gradient(circle, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.78) 100%)",
+    "preto-branco": "transparent",
+    invertido: "transparent",
+    contraste: "transparent",
+  };
+  const filtrosImagem = {
+    sepia: "sepia(1)",
+    "preto-branco": "grayscale(1)",
+    invertido: "invert(1)",
+    contraste: "contrast(1.5)",
+    vintage: "sepia(0.35) saturate(0.8)",
   };
 
   if (configuracao.tipoFiltro && filtros[configuracao.tipoFiltro]) {
@@ -230,11 +265,20 @@ function aplicarConfiguracaoCard(card, configuracao) {
       "--card-filtro-opacidade",
       String(Number(configuracao.filtroOpacidade) / 100),
     );
+    if (filtrosImagem[configuracao.tipoFiltro]) {
+      card.style.setProperty(
+        "--card-filtro-imagem",
+        filtrosImagem[configuracao.tipoFiltro],
+      );
+    } else {
+      card.style.removeProperty("--card-filtro-imagem");
+    }
   } else {
     if (!usarPadraoPerfil) {
       delete card.dataset.cardFiltro;
       card.style.removeProperty("--card-filtro-fundo");
       card.style.removeProperty("--card-filtro-opacidade");
+      card.style.removeProperty("--card-filtro-imagem");
     }
   }
   if (configuracao.efeitosPersonalizados === true) {
@@ -2284,25 +2328,27 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
 
             ${imagem}
 
-            <button
-              type="button"
-              class="botao-visto"
-              data-visto-id="${obra.id}"
-              title="Marcar como visto"
-              aria-label="Marcar como visto"
-            >
-              <i class="fa-solid fa-check"></i>
-            </button>
+            <div class="acoes-rapidas-card">
+              <button
+                type="button"
+                class="botao-visto"
+                data-visto-id="${obra.id}"
+                title="Marcar como visto"
+                aria-label="Marcar como visto"
+              >
+                <i class="fa-solid fa-check"></i>
+              </button>
 
-            <button
-             type="button"
-             class="botao-notificar"
-             data-notificar-id="${obra.id}"
-             title="Notificar"
-             aria-label="Notificar"
-            >
-              <i class="${obra.notificacao_ativa ? "fa-solid" : "fa-regular"} fa-bell"></i>
-            </button>
+              <button
+                type="button"
+                class="botao-notificar"
+                data-notificar-id="${obra.id}"
+                title="Notificar"
+                aria-label="Notificar"
+              >
+                <i class="${obra.notificacao_ativa ? "fa-solid" : "fa-regular"} fa-bell"></i>
+              </button>
+            </div>
 
             <p
               class="aviso-imagem-card"
@@ -3476,8 +3522,10 @@ document.addEventListener("click", async (evento) => {
     popupExclusao.style.display = "flex";
   }
 
-  if (evento.target.matches("button[data-progress-id]")) {
-    abrirPopupProgresso(evento.target.dataset.progressId);
+  const botaoProgresso = evento.target.closest("button[data-progress-id]");
+
+  if (botaoProgresso) {
+    abrirPopupProgresso(botaoProgresso.dataset.progressId);
   }
 });
 
@@ -5757,6 +5805,12 @@ const configuracoesVisuaisPadrao = {
   fundoCelularTransicao2: "#404cf7",
   fundoCelularTransicao3: "#22147a",
   fundoCelularFim: "#0a0253",
+  filtroFundoPc: "#000000",
+  opacidadeFiltroFundoPc: 0,
+  tipoFiltroFundoPc: "personalizado",
+  filtroFundoCelular: "#000000",
+  opacidadeFiltroFundoCelular: 0,
+  tipoFiltroFundoCelular: "personalizado",
   estiloFundoPc: "diagonal",
   estiloFundoCelular: "diagonal",
   modoFundoPc: "cor",
@@ -5818,6 +5872,15 @@ function lerPadroesVisuaisDoCss() {
     fundoCelularTransicao2: configuracoesVisuaisPadrao.fundoCelularTransicao2,
     fundoCelularTransicao3: configuracoesVisuaisPadrao.fundoCelularTransicao3,
     fundoCelularFim: configuracoesVisuaisPadrao.fundoCelularFim,
+    tipoFiltroFundoPc: configuracoesVisuaisPadrao.tipoFiltroFundoPc,
+    filtroFundoPc: configuracoesVisuaisPadrao.filtroFundoPc,
+    opacidadeFiltroFundoPc:
+      configuracoesVisuaisPadrao.opacidadeFiltroFundoPc,
+    tipoFiltroFundoCelular:
+      configuracoesVisuaisPadrao.tipoFiltroFundoCelular,
+    filtroFundoCelular: configuracoesVisuaisPadrao.filtroFundoCelular,
+    opacidadeFiltroFundoCelular:
+      configuracoesVisuaisPadrao.opacidadeFiltroFundoCelular,
     estiloFundoPc: configuracoesVisuaisPadrao.estiloFundoPc,
     estiloFundoCelular: configuracoesVisuaisPadrao.estiloFundoCelular,
     modoFundoPc: configuracoesVisuaisPadrao.modoFundoPc,
@@ -5855,6 +5918,15 @@ function obterConfiguracoesVisuais(configuracoes = {}) {
 function aplicarConfiguracoesVisuais(configuracoes = {}) {
   const valores = obterConfiguracoesVisuais(configuracoes);
   const raiz = document.documentElement;
+  const criarCorFiltro = (cor, opacidade) => {
+    const hexadecimal = /^#[\da-f]{6}$/i.test(cor) ? cor.slice(1) : "000000";
+    const canais = hexadecimal.match(/.{2}/g).map((canal) => parseInt(canal, 16));
+    const alpha = Math.min(80, Math.max(0, Number(opacidade) || 0)) / 100;
+
+    return `rgba(${canais[0]}, ${canais[1]}, ${canais[2]}, ${alpha})`;
+  };
+  const obterFiltroFundo = (tipo, cor, opacidade) =>
+    filtrosFundoPredefinidos[tipo] ?? criarCorFiltro(cor, opacidade);
   const direcoesGradiente = {
     diagonal: "135deg",
     vertical: "180deg",
@@ -5903,6 +5975,22 @@ function aplicarConfiguracoesVisuais(configuracoes = {}) {
     "--cor-fundo-intermediaria-celular",
     valores.fundoCelularIntermediaria,
   );
+  raiz.style.setProperty(
+    "--filtro-fundo-pc",
+    obterFiltroFundo(
+      valores.tipoFiltroFundoPc,
+      valores.filtroFundoPc,
+      valores.opacidadeFiltroFundoPc,
+    ),
+  );
+  raiz.style.setProperty(
+    "--filtro-fundo-celular",
+    obterFiltroFundo(
+      valores.tipoFiltroFundoCelular,
+      valores.filtroFundoCelular,
+      valores.opacidadeFiltroFundoCelular,
+    ),
+  );
   raiz.style.setProperty("--fonte-textos-personalizada", valores.fonte);
   raiz.style.setProperty("--cor-botoes-personalizada", valores.botoes);
   raiz.style.setProperty(
@@ -5915,6 +6003,18 @@ function aplicarConfiguracoesVisuais(configuracoes = {}) {
 
 function lerConfiguracoesVisuaisDoFormulario() {
   return {
+    tipoFiltroFundoPc: document.getElementById("tipo-filtro-fundo-pc").value,
+    filtroFundoPc: document.getElementById("cor-filtro-fundo-pc").value,
+    opacidadeFiltroFundoPc: Number(
+      document.getElementById("intensidade-filtro-fundo-pc").value,
+    ),
+    tipoFiltroFundoCelular: document.getElementById(
+      "tipo-filtro-fundo-celular",
+    ).value,
+    filtroFundoCelular: document.getElementById("cor-filtro-fundo-celular").value,
+    opacidadeFiltroFundoCelular: Number(
+      document.getElementById("intensidade-filtro-fundo-celular").value,
+    ),
     fundoInicio: document.getElementById("cor-fundo-inicio").value,
     fundoIntermediaria: document.getElementById("cor-fundo-intermediaria").value,
     fundoTransicao2: document.getElementById("cor-fundo-transicao-2").value,
@@ -5963,6 +6063,17 @@ function cancelarEdicaoVisual() {
 function preencherConfiguracoesVisuais(configuracoes = {}) {
   const valores = obterConfiguracoesVisuais(configuracoes);
 
+  document.getElementById("cor-filtro-fundo-pc").value = valores.filtroFundoPc;
+  document.getElementById("tipo-filtro-fundo-pc").value =
+    valores.tipoFiltroFundoPc || "personalizado";
+  document.getElementById("intensidade-filtro-fundo-pc").value =
+    valores.opacidadeFiltroFundoPc;
+  document.getElementById("cor-filtro-fundo-celular").value =
+    valores.filtroFundoCelular;
+  document.getElementById("tipo-filtro-fundo-celular").value =
+    valores.tipoFiltroFundoCelular || "personalizado";
+  document.getElementById("intensidade-filtro-fundo-celular").value =
+    valores.opacidadeFiltroFundoCelular;
   document.getElementById("cor-fundo-inicio").value = valores.fundoInicio;
   document.getElementById("cor-fundo-intermediaria").value =
     valores.fundoIntermediaria;
@@ -6455,6 +6566,12 @@ document.getElementById("fechar-perfil").addEventListener("click", () => {
 });
 
 [
+  "tipo-filtro-fundo-pc",
+  "cor-filtro-fundo-pc",
+  "intensidade-filtro-fundo-pc",
+  "tipo-filtro-fundo-celular",
+  "cor-filtro-fundo-celular",
+  "intensidade-filtro-fundo-celular",
   "cor-fundo-inicio",
   "cor-fundo-intermediaria",
   "cor-fundo-transicao-2",
