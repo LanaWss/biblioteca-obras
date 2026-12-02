@@ -255,7 +255,14 @@ function aplicarConfiguracaoCard(card, configuracao) {
     vintage: "sepia(0.35) saturate(0.8)",
   };
 
-  if (configuracao.tipoFiltro && filtros[configuracao.tipoFiltro]) {
+  const semFiltro = configuracao.tipoFiltro === "nenhum";
+
+  if (semFiltro) {
+    card.dataset.cardFiltro = "nenhum";
+    card.style.setProperty("--card-filtro-fundo", "transparent");
+    card.style.setProperty("--card-filtro-opacidade", "0");
+    card.style.removeProperty("--card-filtro-imagem");
+  } else if (configuracao.tipoFiltro && filtros[configuracao.tipoFiltro]) {
     card.dataset.cardFiltro = configuracao.tipoFiltro;
     card.style.setProperty(
       "--card-filtro-fundo",
@@ -281,7 +288,11 @@ function aplicarConfiguracaoCard(card, configuracao) {
       card.style.removeProperty("--card-filtro-imagem");
     }
   }
-  if (configuracao.efeitosPersonalizados === true) {
+  if (semFiltro) {
+    card.style.setProperty("--card-desfoque", "0px");
+    card.style.setProperty("--card-saturacao", "100%");
+    card.style.setProperty("--card-brilho", "100%");
+  } else if (configuracao.efeitosPersonalizados === true) {
     card.style.setProperty("--card-desfoque", `${Number(configuracao.desfoque)}px`);
     card.style.setProperty("--card-saturacao", `${Number(configuracao.saturacao)}%`);
     card.style.setProperty("--card-brilho", `${Number(configuracao.brilho)}%`);
@@ -6732,6 +6743,14 @@ document.getElementById("restaurar-visuais").addEventListener("click", () => {
   preencherConfiguracoesVisuais(padroesVisuais);
   aplicarConfiguracoesVisuais(padroesVisuais);
   mostrarMensagem("Visuais restaurados. Clique em Salvar alterações para manter.", "sucesso");
+});
+
+document.getElementById("remover-filtros-fundo").addEventListener("click", () => {
+  document.getElementById("tipo-filtro-fundo-pc").value = "nenhum";
+  document.getElementById("intensidade-filtro-fundo-pc").value = "0";
+  document.getElementById("tipo-filtro-fundo-celular").value = "nenhum";
+  document.getElementById("intensidade-filtro-fundo-celular").value = "0";
+  atualizarPreVisualizacaoVisual();
 });
 
 document.getElementById("salvar-perfil").addEventListener("click", async () => {
