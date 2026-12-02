@@ -102,8 +102,8 @@
   --secundary-color: #5091eb;
   --fundo-personalizado: linear-gradient(135deg, #17448c, #196cf3, #404cf7, #0a0253);
   --fundo-personalizado-mobile: linear-gradient(135deg, #17448c, #0a0253);
-  --filtro-fundo-pc: transparent;
-  --filtro-fundo-celular: transparent;
+  --filtro-fundo-pc: none;
+  --filtro-fundo-celular: none;
   --cor-textos-personalizada: #ffffff;
   --cor-titulos-personalizada: #ffffff;
   --cor-conteudo-botoes-personalizada: #d3e7ff;

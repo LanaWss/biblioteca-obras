@@ -5936,8 +5936,18 @@ function aplicarConfiguracoesVisuais(configuracoes = {}) {
 
     return `rgba(${canais[0]}, ${canais[1]}, ${canais[2]}, ${alpha})`;
   };
-  const obterFiltroFundo = (tipo, cor, opacidade) =>
-    filtrosFundoPredefinidos[tipo] ?? criarCorFiltro(cor, opacidade);
+  const obterFiltroFundo = (tipo, cor, opacidade) => {
+    const filtro =
+      filtrosFundoPredefinidos[tipo] ?? criarCorFiltro(cor, opacidade);
+
+    if (filtro === "transparent") {
+      return "none";
+    }
+
+    return /^rgba?\(/i.test(filtro)
+      ? `linear-gradient(${filtro}, ${filtro})`
+      : filtro;
+  };
   const direcoesGradiente = {
     diagonal: "135deg",
     vertical: "180deg",
