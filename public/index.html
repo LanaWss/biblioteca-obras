@@ -4,7 +4,7 @@
 <head>
   <title>Biblioteca de Obras</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="style.css?v=85" />
+  <link rel="stylesheet" href="style.css?v=86" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="icon" href="icone.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,6 +50,10 @@
 
       <button id="botao-organizar" type="button">
         <i class="fa-solid fa-arrows-up-down-left-right"></i> Organizar
+      </button>
+
+      <button id="botao-hotbar" type="button" aria-label="Abrir hotbar" title="Hotbar">
+        <i class="fa-solid fa-layer-group"></i> Hotbar
       </button>
 
       <button id="botao-notificacao" type="button" aria-label="Notificações" title="Notificações">
@@ -258,6 +262,42 @@
           <button id="salvar-ordem" type="button">
             Salvar ordem
           </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="popup-hotbar">
+      <div class="popup-shell">
+        <button id="fechar-popup-hotbar" class="popup-fechar" type="button" aria-label="Fechar hotbar">
+          X
+        </button>
+        <div>
+          <h2>Hotbar</h2>
+          <p class="hotbar-instrucoes">Monte quatro listas e escolha qual quer acompanhar. Use as setas para navegar pelas obras.</p>
+          <div class="hotbar-slots" role="tablist" aria-label="Slots da hotbar">
+            <button type="button" data-hotbar-slot="0" role="tab">Slot 1</button>
+            <button type="button" data-hotbar-slot="1" role="tab">Slot 2</button>
+            <button type="button" data-hotbar-slot="2" role="tab">Slot 3</button>
+            <button type="button" data-hotbar-slot="3" role="tab">Slot 4</button>
+          </div>
+          <label for="adicionar-obra-hotbar">Adicionar obra da biblioteca</label>
+          <div class="hotbar-adicionar">
+            <select id="adicionar-obra-hotbar">
+              <option value="">Escolha uma obra</option>
+            </select>
+            <button id="botao-adicionar-hotbar" type="button">Adicionar</button>
+          </div>
+          <div class="hotbar-navegacao">
+            <button id="hotbar-anterior" type="button" aria-label="Obra anterior">← Anterior</button>
+            <span id="hotbar-obra-atual" aria-live="polite">Nenhuma obra selecionada</span>
+            <button id="hotbar-proxima" type="button" aria-label="Próxima obra">Próxima →</button>
+          </div>
+          <div id="lista-hotbar"></div>
+          <label class="hotbar-ativar">
+            <input id="ativar-notificacao-hotbar" type="checkbox" />
+            Mostrar a obra selecionada nas notificações do celular
+          </label>
+          <p id="erro-hotbar" class="aviso-form" role="status"></p>
         </div>
       </div>
     </div>
@@ -518,8 +558,8 @@
           <h3>Sendo trabalhado:</h3>
           <li>APK do site.</li>
           <br>
-          </p><strong>V 20.9.7</strong></p>
-          <p><i>Atualização feita em 02/12/2026</i></p>
+          </p><strong>V 20.9.8</strong></p>
+          <p><i>Atualização feita em 18/12/2026</i></p>
         </ul>
       </div>
     </div>
@@ -1138,7 +1178,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=56"></script>
+  <script src="script.js?v=57"></script>
 </body>
 
 </html>

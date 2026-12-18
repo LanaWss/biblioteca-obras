@@ -207,6 +207,235 @@ body:not(.pagina-login) {
   }
 }
 
+#botao-hotbar {
+  display: none;
+}
+
+#popup-hotbar {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+#popup-hotbar > .popup-shell {
+  width: min(620px, 94vw);
+  max-width: 620px;
+}
+
+#popup-hotbar .popup-shell > div {
+  position: relative;
+  max-height: min(82vh, 760px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  color: #fff;
+  background: #17263a;
+  text-align: left;
+}
+
+#popup-hotbar h2 {
+  margin-bottom: 6px;
+  color: #fff;
+  text-align: center;
+}
+
+.hotbar-instrucoes {
+  margin-bottom: 16px;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 13px;
+  text-align: center;
+}
+
+.hotbar-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.hotbar-slots button {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 6px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hotbar-slots button.ativo {
+  color: #14213d;
+  background: #fff;
+  box-shadow: 0 0 0 2px #90caf9;
+}
+
+#popup-hotbar label {
+  display: block;
+  margin: 10px 0 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hotbar-adicionar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.hotbar-adicionar select {
+  min-width: 0;
+  margin: 0;
+}
+
+.hotbar-adicionar button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.hotbar-navegacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.hotbar-navegacao button {
+  margin: 0;
+  padding: 8px 10px;
+}
+
+#hotbar-obra-atual {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#lista-hotbar {
+  display: grid;
+  gap: 7px;
+  max-height: 34vh;
+  overflow-y: auto;
+}
+
+.item-hotbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9px;
+}
+
+.item-hotbar.selecionado {
+  border-color: #90caf9;
+  background: rgba(144, 202, 249, 0.14);
+}
+
+.hotbar-selecionar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  text-align: left;
+}
+
+.hotbar-selecionar img {
+  width: 40px;
+  height: 48px;
+  flex: 0 0 40px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.hotbar-selecionar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hotbar-acoes {
+  display: flex;
+  gap: 4px;
+}
+
+.hotbar-acoes button {
+  min-width: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px;
+}
+
+.hotbar-ativar {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px !important;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 400 !important;
+}
+
+.hotbar-ativar input {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+#erro-hotbar:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  #botao-hotbar {
+    display: inline-flex;
+  }
+
+  #popup-hotbar {
+    align-items: flex-end;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #popup-hotbar > .popup-shell {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #popup-hotbar .popup-shell > div {
+    max-height: 88dvh;
+    padding: 20px 14px 14px;
+  }
+
+  #lista-hotbar {
+    max-height: 28dvh;
+  }
+
+  .hotbar-navegacao {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .hotbar-navegacao button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}
+
 body:not(.pagina-login) h1,
 body:not(.pagina-login) h2,
 body:not(.pagina-login) h3,

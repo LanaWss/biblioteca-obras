@@ -2034,6 +2034,8 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
 
       obrasCarregadas = obras;
       carregamentoInicialConcluido = true;
+      sincronizarObrasHotbar();
+      processarAcaoHotbarPendente();
 
       if (dadosNaoMudaram) {
         lista.setAttribute("aria-busy", "false");
@@ -2668,9 +2670,9 @@ document.getElementById("limpar-filtros").addEventListener("click", () => {
 });
 
 document
-  .querySelectorAll(
-    "#popup-filtros,#popup-configurar-notificacao, #popup-organizar, #popup-criar, #popup-editar, #popup-progresso, #popup-confirmar-exclusao, #popup-atualizacoes, #popup-perfil, #popup-amigos, #popup-biblioteca-amigo, #popup-lista-itens, #popup-configuracao-card, #popup-detalhe-obra-publica, #popup-escolha-avanco, #popup-escolha-link, #popup-lista-notificacoes, #popup-escolha-visto",
-  )
+.querySelectorAll(
+  "#popup-filtros,#popup-configurar-notificacao, #popup-organizar, #popup-hotbar, #popup-criar, #popup-editar, #popup-progresso, #popup-confirmar-exclusao, #popup-atualizacoes, #popup-perfil, #popup-amigos, #popup-biblioteca-amigo, #popup-lista-itens, #popup-configuracao-card, #popup-detalhe-obra-publica, #popup-escolha-avanco, #popup-escolha-link, #popup-lista-notificacoes, #popup-escolha-visto",
+)
   .forEach((popup) => {
     popup.addEventListener("click", (evento) => {
       if (evento.target === popup) {
@@ -5768,6 +5770,413 @@ async function salvarOrdemObras() {
 document
   .getElementById("salvar-ordem")
   .addEventListener("click", salvarOrdemObras);
+
+function obterIdUsuarioHotbar() {
+  const token = localStorage.getItem("token") || "";
+
+  try {
+    const parte = token.split(".")[1];
+    const dados = JSON.parse(
+      window.atob(parte.replace(/-/g, "+").replace(/_/g, "/")),
+    );
+    return String(dados.id || "usuario");
+  } catch {
+    return encodeURIComponent(localStorage.getItem("nomeUsuario") || "usuario");
+  }
+}
+
+const chaveHotbar = `hotbar-usuario-${obterIdUsuarioHotbar()}`;
+let hotbarPendente = null;
+
+function carregarConfiguracaoHotbar() {
+  try {
+    const salva = JSON.parse(localStorage.getItem(chaveHotbar) || "{}");
+    const slots = Array.from({ length: 4 }, (_, indice) => {
+      const ids = salva.slots?.[indice]?.obraIds;
+      return {
+        obraIds: Array.isArray(ids) ? [...new Set(ids.map(String))] : [],
+      };
+    });
+
+    return {
+      slots,
+      slotAtivo: Math.min(3, Math.max(0, Number(salva.slotAtivo) || 0)),
+      indicesAtuais: Array.from({ length: 4 }, (_, indice) =>
+        Math.max(0, Number(salva.indicesAtuais?.[indice]) || 0),
+      ),
+      notificacaoAtiva: salva.notificacaoAtiva === true,
+    };
+  } catch {
+    return {
+      slots: Array.from({ length: 4 }, () => ({ obraIds: [] })),
+      slotAtivo: 0,
+      indicesAtuais: [0, 0, 0, 0],
+      notificacaoAtiva: false,
+    };
+  }
+}
+
+let configuracaoHotbar = carregarConfiguracaoHotbar();
+
+function salvarConfiguracaoHotbar() {
+  localStorage.setItem(chaveHotbar, JSON.stringify(configuracaoHotbar));
+}
+
+function obrasDoSlotHotbar() {
+  const ids = configuracaoHotbar.slots[configuracaoHotbar.slotAtivo].obraIds;
+  return ids
+    .map((id) =>
+      obrasCarregadas.find((obra) => String(obra.id) === String(id)),
+    )
+    .filter(Boolean);
+}
+
+function imagemNotificacaoHotbar(obra) {
+  const imagem = String(obterImagemPreferida(obra).principal || "");
+  return /^https?:\/\//i.test(imagem) || /^data:image\//i.test(imagem)
+    ? imagem
+    : "";
+}
+
+function renderizarHotbar() {
+  const lista = document.getElementById("lista-hotbar");
+  const seletor = document.getElementById("adicionar-obra-hotbar");
+  const slot = configuracaoHotbar.slots[configuracaoHotbar.slotAtivo];
+  const obras = obrasDoSlotHotbar();
+  const indiceAtual = Math.min(
+    configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo],
+    Math.max(0, obras.length - 1),
+  );
+  configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] = indiceAtual;
+
+  document.querySelectorAll("[data-hotbar-slot]").forEach((botao) => {
+    const ativo = Number(botao.dataset.hotbarSlot) === configuracaoHotbar.slotAtivo;
+    botao.setAttribute("aria-selected", String(ativo));
+    botao.classList.toggle("ativo", ativo);
+  });
+
+  const idsSelecionados = new Set(slot.obraIds.map(String));
+  seletor.innerHTML = `<option value="">Escolha uma obra</option>${obrasCarregadas
+    .filter((obra) => !idsSelecionados.has(String(obra.id)))
+    .map(
+      (obra) =>
+        `<option value="${escaparHtml(obra.id)}">${escaparHtml(
+          obterTituloExibicao(obra),
+        )}</option>`,
+    )
+    .join("")}`;
+
+  lista.innerHTML = obras
+    .map((obra, indice) => {
+      const titulo = escaparHtml(obterTituloExibicao(obra));
+      const imagem = escaparHtml(imagemNotificacaoHotbar(obra));
+      return `
+        <div class="item-hotbar ${indice === indiceAtual ? "selecionado" : ""}" data-hotbar-id="${escaparHtml(obra.id)}">
+          <button type="button" class="hotbar-selecionar" data-hotbar-selecionar="${escaparHtml(obra.id)}" aria-pressed="${indice === indiceAtual}">
+            ${imagem ? `<img src="${imagem}" alt="" referrerpolicy="no-referrer">` : ""}
+            <span>${titulo}</span>
+          </button>
+          <div class="hotbar-acoes">
+            <button type="button" data-hotbar-mover="cima" aria-label="Subir ${titulo}" ${indice === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" data-hotbar-mover="baixo" aria-label="Descer ${titulo}" ${indice === obras.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" data-hotbar-remover="${escaparHtml(obra.id)}" aria-label="Remover ${titulo}">×</button>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  document.getElementById("hotbar-obra-atual").textContent = obras.length
+    ? obterTituloExibicao(obras[indiceAtual])
+    : "Nenhuma obra selecionada";
+  document.getElementById("hotbar-anterior").disabled = obras.length < 2;
+  document.getElementById("hotbar-proxima").disabled = obras.length < 2;
+  document.getElementById("ativar-notificacao-hotbar").checked =
+    configuracaoHotbar.notificacaoAtiva;
+}
+
+function sincronizarObrasHotbar() {
+  const idsDisponiveis = new Set(obrasCarregadas.map((obra) => String(obra.id)));
+  let alterou = false;
+
+  configuracaoHotbar.slots.forEach((slot) => {
+    const idsValidos = slot.obraIds.filter((id) => idsDisponiveis.has(id));
+    if (idsValidos.length !== slot.obraIds.length) {
+      slot.obraIds = idsValidos;
+      alterou = true;
+    }
+  });
+
+  if (alterou) {
+    salvarConfiguracaoHotbar();
+  }
+  renderizarHotbar();
+  atualizarNotificacaoHotbar().catch((erro) => {
+    console.error("Erro ao atualizar notificação da hotbar:", erro);
+  });
+}
+
+async function atualizarNotificacaoHotbar() {
+  if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+    return;
+  }
+
+  const registro = await navigator.serviceWorker.ready;
+  const notificacoes = await registro.getNotifications({
+    tag: "biblioteca-hotbar",
+  });
+
+  if (
+    !configuracaoHotbar.notificacaoAtiva ||
+    Notification.permission !== "granted"
+  ) {
+    notificacoes.forEach((notificacao) => notificacao.close());
+    return;
+  }
+
+  const obras = obrasDoSlotHotbar();
+  if (!obras.length) {
+    notificacoes.forEach((notificacao) => notificacao.close());
+    return;
+  }
+
+  const indice = configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo];
+  const obra = obras[indice];
+  const progresso = calcularProgresso(obra);
+  const detalhes = [
+    tipoTemAnime(obra.tipo) ? "Anime" : "",
+    tipoTemManga(obra.tipo) ? "Mangá" : "",
+  ]
+    .filter(Boolean)
+    .join(" e ");
+  const imagem = imagemNotificacaoHotbar(obra);
+
+  await registro.showNotification(obterTituloExibicao(obra), {
+    body: `Progresso ${progresso.vistos}/${progresso.total} • ${detalhes}\nToque em +1 para avançar ou em Visto para marcar o próximo.`,
+    icon: imagem || "/icone-192.png",
+    badge: "/icone-192.png",
+    image: imagem || undefined,
+    tag: "biblioteca-hotbar",
+    renotify: false,
+    requireInteraction: true,
+    actions: [
+      { action: "hotbar-plus-one", title: "+1" },
+      { action: "hotbar-seen", title: "✓ Visto" },
+    ],
+    data: {
+      tipo: "hotbar",
+      obraId: obra.id,
+      slot: configuracaoHotbar.slotAtivo,
+    },
+  });
+}
+
+function navegarHotbar(direcao) {
+  const obras = obrasDoSlotHotbar();
+  if (!obras.length) {
+    return;
+  }
+
+  const atual = configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo];
+  configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] =
+    (atual + direcao + obras.length) % obras.length;
+  salvarConfiguracaoHotbar();
+  renderizarHotbar();
+  atualizarNotificacaoHotbar().catch((erro) => {
+    mostrarMensagem(erro.message || "Não foi possível atualizar a notificação.", "erro");
+  });
+}
+
+async function executarAcaoHotbar(acao, id) {
+  const obra = obrasCarregadas.find((item) => String(item.id) === String(id));
+  if (!obra) {
+    return;
+  }
+
+  const botaoTemporario = document.createElement("button");
+  if (acao === "hotbar-plus-one") {
+    const tipo = tipoTemAnime(obra.tipo) ? "anime" : "manga";
+    await avancarProgresso(id, botaoTemporario, tipo);
+    return;
+  }
+
+  if (acao === "hotbar-seen") {
+    const pendencia = obterPendenciasVisto(obra)[0];
+    if (!pendencia) {
+      mostrarMensagem("Não há episódios ou capítulos pendentes.", "aviso");
+      return;
+    }
+    await marcarProximoVisto(id, botaoTemporario, pendencia.tipo, pendencia.indice);
+  }
+}
+
+function processarAcaoHotbarPendente() {
+  if (!hotbarPendente || !obrasCarregadas.length) {
+    return;
+  }
+
+  const acao = hotbarPendente;
+  hotbarPendente = null;
+  executarAcaoHotbar(acao.action, acao.obraId).catch((erro) => {
+    mostrarMensagem(erro.message || "Não foi possível executar a ação.", "erro");
+  });
+}
+
+document.getElementById("botao-hotbar").addEventListener("click", () => {
+  renderizarHotbar();
+  document.getElementById("popup-hotbar").style.display = "flex";
+});
+
+document.getElementById("fechar-popup-hotbar").addEventListener("click", () => {
+  document.getElementById("popup-hotbar").style.display = "none";
+});
+
+document.querySelectorAll("[data-hotbar-slot]").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    configuracaoHotbar.slotAtivo = Number(botao.dataset.hotbarSlot);
+    salvarConfiguracaoHotbar();
+    renderizarHotbar();
+    atualizarNotificacaoHotbar().catch((erro) => {
+      mostrarMensagem(erro.message || "Não foi possível atualizar a notificação.", "erro");
+    });
+  });
+});
+
+document.getElementById("botao-adicionar-hotbar").addEventListener("click", () => {
+  const seletor = document.getElementById("adicionar-obra-hotbar");
+  if (!seletor.value) {
+    return;
+  }
+  const slot = configuracaoHotbar.slots[configuracaoHotbar.slotAtivo];
+  slot.obraIds.push(String(seletor.value));
+  configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] = slot.obraIds.length - 1;
+  salvarConfiguracaoHotbar();
+  renderizarHotbar();
+  atualizarNotificacaoHotbar().catch((erro) => {
+    mostrarMensagem(erro.message || "Não foi possível atualizar a notificação.", "erro");
+  });
+});
+
+document.getElementById("lista-hotbar").addEventListener("click", (evento) => {
+  const selecionar = evento.target.closest("[data-hotbar-selecionar]");
+  const remover = evento.target.closest("[data-hotbar-remover]");
+  const mover = evento.target.closest("[data-hotbar-mover]");
+  const slot = configuracaoHotbar.slots[configuracaoHotbar.slotAtivo];
+
+  if (selecionar) {
+    const obra = obrasDoSlotHotbar().find(
+      (item) => String(item.id) === selecionar.dataset.hotbarSelecionar,
+    );
+    if (obra) {
+      configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] =
+        obrasDoSlotHotbar().indexOf(obra);
+    }
+  } else if (remover) {
+    const indice = slot.obraIds.indexOf(String(remover.dataset.hotbarRemover));
+    if (indice >= 0) {
+      slot.obraIds.splice(indice, 1);
+      if (configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] >= indice) {
+        configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] = Math.max(
+          0,
+          configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] - 1,
+        );
+      }
+    }
+  } else if (mover) {
+    const item = mover.closest("[data-hotbar-id]");
+    const indice = slot.obraIds.indexOf(item.dataset.hotbarId);
+    const destino = indice + (mover.dataset.hotbarMover === "cima" ? -1 : 1);
+    if (destino >= 0 && destino < slot.obraIds.length) {
+      [slot.obraIds[indice], slot.obraIds[destino]] = [
+        slot.obraIds[destino],
+        slot.obraIds[indice],
+      ];
+      if (configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] === indice) {
+        configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] = destino;
+      } else if (configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] === destino) {
+        configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo] = indice;
+      }
+    }
+  } else {
+    return;
+  }
+
+  salvarConfiguracaoHotbar();
+  renderizarHotbar();
+  atualizarNotificacaoHotbar().catch((erro) => {
+    mostrarMensagem(erro.message || "Não foi possível atualizar a notificação.", "erro");
+  });
+});
+
+document.getElementById("hotbar-anterior").addEventListener("click", () => {
+  navegarHotbar(-1);
+});
+
+document.getElementById("hotbar-proxima").addEventListener("click", () => {
+  navegarHotbar(1);
+});
+
+document
+  .getElementById("ativar-notificacao-hotbar")
+  .addEventListener("change", async (evento) => {
+    const ativar = evento.target.checked;
+    if (ativar && (!("Notification" in window) || !("serviceWorker" in navigator))) {
+      evento.target.checked = false;
+      mostrarMensagem("Este navegador não suporta notificações.", "erro");
+      return;
+    }
+
+    if (ativar && Notification.permission !== "granted") {
+      const permissao = await Notification.requestPermission();
+      if (permissao !== "granted") {
+        evento.target.checked = false;
+        mostrarMensagem("Permissão para notificações não concedida.", "erro");
+        return;
+      }
+    }
+
+    configuracaoHotbar.notificacaoAtiva = ativar;
+    salvarConfiguracaoHotbar();
+    try {
+      await atualizarNotificacaoHotbar();
+      mostrarMensagem(
+        ativar ? "Notificação da hotbar ativada." : "Notificação da hotbar desativada.",
+        "sucesso",
+      );
+    } catch (erro) {
+      configuracaoHotbar.notificacaoAtiva = false;
+      salvarConfiguracaoHotbar();
+      evento.target.checked = false;
+      mostrarMensagem(erro.message || "Não foi possível ativar a notificação.", "erro");
+    }
+  });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (evento) => {
+    if (evento.data?.tipo === "acao-hotbar") {
+      hotbarPendente = {
+        action: evento.data.action,
+        obraId: evento.data.obraId,
+      };
+      processarAcaoHotbarPendente();
+    }
+  });
+}
+
+const parametrosHotbar = new URLSearchParams(window.location.search);
+if (parametrosHotbar.has("hotbar-action") && parametrosHotbar.has("obra")) {
+  hotbarPendente = {
+    action: parametrosHotbar.get("hotbar-action"),
+    obraId: parametrosHotbar.get("obra"),
+  };
+  parametrosHotbar.delete("hotbar-action");
+  parametrosHotbar.delete("obra");
+  const buscaRestante = parametrosHotbar.toString();
+  window.history.replaceState(
+    {},
+    "",
+    `${window.location.pathname}${buscaRestante ? `?${buscaRestante}` : ""}`,
+  );
+}
 
 document.getElementById("botao-sair").addEventListener("click", () => {
   const confirmouSaida = window.confirm("Tem certeza de que deseja sair?");
