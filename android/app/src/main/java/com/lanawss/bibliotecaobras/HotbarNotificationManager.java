@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 final class HotbarNotificationManager {
     private static final String TAG = "HotbarNotification";
-    private static final String CHANNEL_ID = "biblioteca-hotbar";
+    private static final String CHANNEL_ID = "biblioteca-hotbar-v2";
     private static final int NOTIFICATION_ID = 73102;
     private static final String PREFERENCES = "hotbar-notification";
     private static final String SAVED_PAYLOAD = "payload";
@@ -63,7 +63,7 @@ final class HotbarNotificationManager {
         NotificationChannel channel = new NotificationChannel(
             CHANNEL_ID,
             context.getString(R.string.hotbar_channel_name),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         );
         channel.setDescription(
             context.getString(R.string.hotbar_channel_description)
