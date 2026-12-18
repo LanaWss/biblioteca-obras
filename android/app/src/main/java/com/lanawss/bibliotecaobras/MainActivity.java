@@ -172,6 +172,18 @@ public final class MainActivity extends Activity {
             if (slot != null) {
                 url.appendQueryParameter("slot", slot);
             }
+        } else if (
+            intent.hasExtra("hotbar-obra") &&
+            intent.hasExtra("hotbar-slot")
+        ) {
+            url.appendQueryParameter(
+                "hotbar-obra",
+                intent.getStringExtra("hotbar-obra")
+            );
+            url.appendQueryParameter(
+                "hotbar-slot",
+                intent.getStringExtra("hotbar-slot")
+            );
         }
         return url.build().toString();
     }

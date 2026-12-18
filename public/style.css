@@ -3036,9 +3036,9 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
   margin: 0;
   border: 0;
   border-radius: 50%;
-  color: #fff;
+  color: var(--cor-conteudo-botoes-personalizada, var(--primary-color));
   text-decoration: none;
-  background: #2d7180;
+  background: var(--cor-botoes-personalizada, var(--secundary-color));
   box-shadow: 0 4px 12px rgba(23, 38, 58, 0.3);
 }
 
@@ -3156,6 +3156,11 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
 }
 
 @media (min-width: 601px) and (max-width: 1024px) {
+  #botao-hotbar {
+    display: inline-flex;
+    line-height: 1;
+  }
+
   #lista-obras {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -3166,6 +3171,13 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
 
   #popup-organizar .item-organizar {
     background: rgba(244, 240, 232, 0.92) !important;
+  }
+}
+
+@media (min-width: 1025px) and (hover: none) and (pointer: coarse) {
+  #botao-hotbar {
+    display: inline-flex;
+    line-height: 1;
   }
 }
 

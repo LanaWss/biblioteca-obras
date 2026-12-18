@@ -1,8 +1,8 @@
-const CACHE = "biblioteca-obras-shell-v33";
+const CACHE = "biblioteca-obras-shell-v36";
 const RECURSOS = [
   "/login.html",
   "/index.html",
-  "/style.css?v=87",
+  "/style.css?v=89",
   "/icone-192.png",
   "/icone-512.png",
   "/manifest.json",

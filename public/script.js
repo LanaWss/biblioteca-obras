@@ -5937,6 +5937,8 @@ async function atualizarNotificacaoHotbar() {
         slot: configuracaoHotbar.slotAtivo,
         indice,
         total: obras.length,
+        obraIds: obras.map((item) => String(item.id)),
+        authToken: localStorage.getItem("token") || "",
         enabled: true,
       }),
     );
@@ -6242,6 +6244,26 @@ if ("serviceWorker" in navigator) {
 }
 
 const parametrosHotbar = new URLSearchParams(window.location.search);
+const hotbarSlotNotificacao = Number(parametrosHotbar.get("hotbar-slot"));
+const hotbarObraNotificacao = parametrosHotbar.get("hotbar-obra");
+if (
+  Number.isInteger(hotbarSlotNotificacao) &&
+  hotbarSlotNotificacao >= 0 &&
+  hotbarSlotNotificacao < configuracaoHotbar.slots.length &&
+  hotbarObraNotificacao
+) {
+  const indiceDaObra = configuracaoHotbar.slots[
+    hotbarSlotNotificacao
+  ].obraIds.indexOf(String(hotbarObraNotificacao));
+  if (indiceDaObra >= 0) {
+    configuracaoHotbar.slotAtivo = hotbarSlotNotificacao;
+    configuracaoHotbar.indicesAtuais[hotbarSlotNotificacao] = indiceDaObra;
+    salvarConfiguracaoHotbar();
+  }
+  parametrosHotbar.delete("hotbar-slot");
+  parametrosHotbar.delete("hotbar-obra");
+}
+
 if (parametrosHotbar.has("hotbar-action") && parametrosHotbar.has("obra")) {
   hotbarPendente = {
     action: parametrosHotbar.get("hotbar-action"),
