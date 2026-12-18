@@ -6204,6 +6204,15 @@ document
       window.NativeHotbar?.showNotification,
     );
 
+    if (ativar && obrasDoSlotHotbar().length === 0) {
+      evento.target.checked = false;
+      mostrarMensagem(
+        "Adicione uma obra ao slot ativo antes de ativar a notificação.",
+        "aviso",
+      );
+      return;
+    }
+
     if (
       ativar &&
       !usarNotificacaoNativa &&
@@ -6248,8 +6257,106 @@ window.addEventListener("native-hotbar-permission-denied", () => {
   salvarConfiguracaoHotbar();
   document.getElementById("ativar-notificacao-hotbar").checked = false;
   window.NativeHotbar?.cancelNotification?.();
-  mostrarMensagem("Permissão para notificações não concedida.", "erro");
+  mostrarMensagem(
+    "Permita notificações para o app nas configurações do Android.",
+    "erro",
+  );
 });
+
+function atualizarBotaoDownloadApk() {
+  const botao = document.getElementById("botao-baixar-apk");
+  const icone = botao?.querySelector("i");
+  const nativeHotbar = window.NativeHotbar;
+  if (
+    !botao ||
+    !icone ||
+    typeof nativeHotbar?.getInstalledVersionCode !== "function"
+  ) {
+    return;
+  }
+
+  const restaurarDownload = () => {
+    botao.href = "/biblioteca-obras.apk";
+    botao.download = "biblioteca-obras.apk";
+    botao.setAttribute("aria-label", "Baixar aplicativo");
+    botao.title = "Baixar aplicativo";
+    botao.removeAttribute("aria-disabled");
+    botao.removeAttribute("role");
+    botao.removeAttribute("tabindex");
+    botao.dataset.apkVersionState = "download";
+    icone.classList.replace("fa-check", "fa-download");
+  };
+
+  const marcarAtualizado = () => {
+    botao.removeAttribute("href");
+    botao.removeAttribute("download");
+    botao.setAttribute("aria-label", "Aplicativo atualizado");
+    botao.setAttribute("aria-disabled", "true");
+    botao.title = "Aplicativo atualizado";
+    botao.dataset.apkVersionState = "current";
+    icone.classList.replace("fa-download", "fa-check");
+  };
+
+  botao.addEventListener("click", (evento) => {
+    if (
+      botao.dataset.apkVersionState === "checking" ||
+      botao.dataset.apkVersionState === "current"
+    ) {
+      evento.preventDefault();
+    }
+  });
+  botao.dataset.apkVersionState = "checking";
+
+  let versaoInstalada;
+  try {
+    versaoInstalada = Number(nativeHotbar.getInstalledVersionCode());
+  } catch (erro) {
+    console.warn("Não foi possível ler a versão instalada do APK.", erro);
+    restaurarDownload();
+    return;
+  }
+
+  if (!Number.isSafeInteger(versaoInstalada) || versaoInstalada < 1) {
+    restaurarDownload();
+    return;
+  }
+
+  const controlador = new AbortController();
+  const timeout = setTimeout(() => controlador.abort(), 4000);
+  fetch("/apk-version.json", {
+    cache: "no-store",
+    signal: controlador.signal,
+  })
+    .then((resposta) => {
+      if (!resposta.ok) {
+        throw new Error(
+          "Não foi possível consultar a versão mais recente do APK.",
+        );
+      }
+      return resposta.json();
+    })
+    .then((versaoPublicada) => {
+      const versaoMaisRecente = Number(versaoPublicada.versionCode);
+      if (!Number.isSafeInteger(versaoMaisRecente) || versaoMaisRecente < 1) {
+        throw new Error("A versão publicada do APK está inválida.");
+      }
+
+      if (versaoInstalada >= versaoMaisRecente) {
+        marcarAtualizado();
+      } else {
+        restaurarDownload();
+      }
+    })
+    .catch((erro) => {
+      console.warn("Não foi possível verificar se o APK está atualizado.", erro);
+      restaurarDownload();
+    })
+    .finally(() => {
+      clearTimeout(timeout);
+    });
+}
+
+atualizarBotaoDownloadApk();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", (evento) => {

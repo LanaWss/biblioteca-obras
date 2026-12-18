@@ -43,6 +43,7 @@ final class HotbarNotificationManager {
     private static final String SAVED_PAYLOAD = "payload";
     private static final String SAVED_AUTH_TOKEN = "auth-token";
     private static final int MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+    private static final int MAX_NOTIFICATION_IMAGE_DIMENSION = 320;
     private static final int MAX_API_RESPONSE_BYTES = 12 * 1024 * 1024;
 
     private final Context context;
@@ -786,8 +787,10 @@ final class HotbarNotificationManager {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inSampleSize = 1;
             while (
-                bounds.outWidth / options.inSampleSize > 512 ||
-                bounds.outHeight / options.inSampleSize > 512
+                bounds.outWidth / options.inSampleSize >
+                    MAX_NOTIFICATION_IMAGE_DIMENSION ||
+                bounds.outHeight / options.inSampleSize >
+                    MAX_NOTIFICATION_IMAGE_DIMENSION
             ) {
                 options.inSampleSize *= 2;
             }

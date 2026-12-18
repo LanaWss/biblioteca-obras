@@ -12,6 +12,19 @@ if (!webAppUrl.startsWith("https://")) {
     )
 }
 def escapedWebAppUrl = webAppUrl.replace("\\", "\\\\").replace("\"", "\\\"")
+def apkVersionMetadata = new groovy.json.JsonSlurper().parse(
+    file("../../public/apk-version.json")
+)
+if (
+    !(apkVersionMetadata.versionCode instanceof Number) ||
+    apkVersionMetadata.versionCode.intValue() < 1 ||
+    !(apkVersionMetadata.versionName instanceof String) ||
+    apkVersionMetadata.versionName.trim().isEmpty()
+) {
+    throw new GradleException(
+        "Configure versionCode and versionName in public/apk-version.json."
+    )
+}
 
 android {
     namespace "com.lanawss.bibliotecaobras"
@@ -21,8 +34,8 @@ android {
         applicationId "com.lanawss.bibliotecaobras"
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName "1.0"
+        versionCode apkVersionMetadata.versionCode.intValue()
+        versionName apkVersionMetadata.versionName
         buildConfigField "String", "WEB_APP_URL", "\"${escapedWebAppUrl}\""
     }
 

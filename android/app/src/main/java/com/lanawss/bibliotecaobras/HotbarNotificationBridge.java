@@ -46,6 +46,11 @@ public final class HotbarNotificationBridge {
         });
     }
 
+    @JavascriptInterface
+    public int getInstalledVersionCode() {
+        return BuildConfig.VERSION_CODE;
+    }
+
     private void showOrRequestPermission(String payload) {
         try {
             JSONObject data = new JSONObject(payload);
@@ -71,20 +76,8 @@ public final class HotbarNotificationBridge {
                 return;
             }
 
-            boolean jaSolicitada = activity
-                .getPreferences(Activity.MODE_PRIVATE)
-                .getBoolean("permissao-notificacao-solicitada", false);
-            if (jaSolicitada) {
-                notifyPermissionDenied();
-                return;
-            }
-
             pendingPayload = payload;
             permissionRequestInFlight = true;
-            activity.getPreferences(Activity.MODE_PRIVATE)
-                .edit()
-                .putBoolean("permissao-notificacao-solicitada", true)
-                .apply();
             activity.requestPermissions(
                 new String[] { Manifest.permission.POST_NOTIFICATIONS },
                 REQUEST_POST_NOTIFICATIONS

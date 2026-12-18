@@ -408,7 +408,6 @@ body:not(.pagina-login) {
 @media (max-width: 600px) {
   #botao-hotbar {
     display: inline-flex;
-    line-height: 1;
   }
 
   #popup-hotbar {
@@ -3162,7 +3161,6 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
 @media (min-width: 601px) and (max-width: 1024px) {
   #botao-hotbar {
     display: inline-flex;
-    line-height: 1;
   }
 
   #lista-obras {
@@ -3181,7 +3179,6 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
 @media (min-width: 1025px) and (hover: none) and (pointer: coarse) {
   #botao-hotbar {
     display: inline-flex;
-    line-height: 1;
   }
 }
 

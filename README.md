@@ -123,7 +123,7 @@ O banco local será salvo como `obras.db`, caso `DB_PATH` não seja informado. E
 
 ## App Android complementar
 
-O diretório `android/` contém um cliente Android nativo que abre a aplicação web publicada em um WebView. A notificação nativa tenta manter **‹**, **+1**, **Visto** e **›** no layout compacto; o layout expandido também oferece a navegação entre obras. As ações abrem a obra correspondente na aplicação web e reutilizam as rotas atuais para atualizar o progresso.
+O diretório `android/` contém um cliente Android nativo que abre a aplicação web publicada em um WebView. A notificação nativa mantém **‹**, **+1**, **Visto** e **›** no layout compacto e expandido. Essas ações atualizam a obra em segundo plano; tocar no conteúdo da notificação abre o app.
 
 Para compilar, instale o Android Studio com Android SDK 35, JDK 17 e Gradle 8.9 ou superior. O app usa por padrão `https://biblioteca-obras.up.railway.app/`. Para apontar para outra URL HTTPS, use `-PwebAppUrl=https://seu-dominio/` no comando:
 
@@ -131,7 +131,7 @@ Para compilar, instale o Android Studio com Android SDK 35, JDK 17 e Gradle 8.9 
 gradle -p android :app:assembleDebug
 ```
 
-O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`. Para disponibilizá-lo no botão flutuante do site, copie-o para `public/biblioteca-obras.apk` antes de publicar. A permissão de notificações deve ser concedida no primeiro uso no Android 13 ou superior. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
+O número e o nome da versão ficam em `public/apk-version.json`, usado tanto pelo build Android quanto pelo botão de download para identificar versões desatualizadas. O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`; copie-o para `public/biblioteca-obras.apk` e publique ambos os arquivos juntos. A permissão de notificações deve ser concedida no Android 13 ou superior. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
 
 Valide em diferentes versões e fabricantes antes de distribuir: Android 8 ou superior, incluindo aparelhos Pixel/AOSP e Samsung One UI. Fabricantes podem alterar a aparência das notificações, mesmo usando layouts nativos recolhido e expandido.
 
