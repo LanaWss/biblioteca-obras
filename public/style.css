@@ -3020,6 +3020,9 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
 }
 
 #botao-baixar-apk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   right: 18px;
   bottom: 18px;
@@ -3034,6 +3037,7 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
   border: 0;
   border-radius: 50%;
   color: #fff;
+  text-decoration: none;
   background: #2d7180;
   box-shadow: 0 4px 12px rgba(23, 38, 58, 0.3);
 }

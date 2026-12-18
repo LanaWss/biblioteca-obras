@@ -131,7 +131,7 @@ Para compilar, instale o Android Studio com Android SDK 35, JDK 17 e Gradle 8.9 
 gradle -p android :app:assembleDebug
 ```
 
-O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`. A permissão de notificações deve ser concedida no primeiro uso no Android 13 ou superior. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
+O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`. Para disponibilizá-lo no botão flutuante do site, copie-o para `public/biblioteca-obras.apk` antes de publicar. A permissão de notificações deve ser concedida no primeiro uso no Android 13 ou superior. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
 
 Valide em diferentes versões e fabricantes antes de distribuir: Android 8 ou superior, incluindo aparelhos Pixel/AOSP e Samsung One UI. Fabricantes podem alterar a aparência das notificações, mesmo usando layouts nativos recolhido e expandido.
 

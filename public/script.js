@@ -3199,12 +3199,6 @@ document.addEventListener("click", async (evento) => {
     return;
   }
 
-  if (evento.target.closest("#botao-baixar-apk")) {
-    mostrarMensagem("O aplicativo ainda está sendo preparado para download.", "info");
-
-    return;
-  }
-
   if (evento.target.matches("#fechar-atualizacoes")) {
     document.getElementById("popup-atualizacoes").style.display = "none";
 
@@ -3978,12 +3972,6 @@ document.addEventListener("click", async (evento) => {
 
   if (evento.target.closest("#botao-atualizacoes")) {
     document.getElementById("popup-atualizacoes").style.display = "flex";
-
-    return;
-  }
-
-  if (evento.target.closest("#botao-baixar-apk")) {
-    mostrarMensagem("O aplicativo ainda está sendo preparado para download.", "info");
 
     return;
   }
