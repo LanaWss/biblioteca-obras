@@ -1,8 +1,8 @@
-const CACHE = "biblioteca-obras-shell-v30";
+const CACHE = "biblioteca-obras-shell-v32";
 const RECURSOS = [
   "/login.html",
   "/index.html",
-  "/style.css?v=86",
+  "/style.css?v=87",
   "/icone-192.png",
   "/icone-512.png",
   "/manifest.json",
@@ -93,6 +93,7 @@ self.addEventListener("notificationclick", (evento) => {
         const urlAcao = new URL("/", self.location.origin);
         urlAcao.searchParams.set("hotbar-action", evento.action);
         urlAcao.searchParams.set("obra", dados.obraId);
+        urlAcao.searchParams.set("slot", dados.slot);
         const clientes = await clients.matchAll({
           type: "window",
           includeUncontrolled: true,
@@ -107,6 +108,7 @@ self.addEventListener("notificationclick", (evento) => {
               tipo: "acao-hotbar",
               action: evento.action,
               obraId: dados.obraId,
+              slot: dados.slot,
             });
             return;
           }

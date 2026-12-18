@@ -209,6 +209,10 @@ body:not(.pagina-login) {
 
 #botao-hotbar {
   display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 #popup-hotbar {
@@ -404,6 +408,7 @@ body:not(.pagina-login) {
 @media (max-width: 600px) {
   #botao-hotbar {
     display: inline-flex;
+    line-height: 1;
   }
 
   #popup-hotbar {

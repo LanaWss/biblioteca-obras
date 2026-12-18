@@ -5949,19 +5949,25 @@ async function atualizarNotificacaoHotbar() {
     .filter(Boolean)
     .join(" e ");
   const imagem = imagemNotificacaoHotbar(obra);
+  const acoes = [
+    { action: "hotbar-plus-one", title: "+1" },
+    { action: "hotbar-seen", title: "✓ Visto" },
+    { action: "hotbar-previous", title: "← Anterior" },
+    { action: "hotbar-next", title: "Próxima →" },
+  ];
+  const limiteAcoes = Number.isInteger(Notification.maxActions)
+    ? Notification.maxActions
+    : 2;
 
   await registro.showNotification(obterTituloExibicao(obra), {
-    body: `Progresso ${progresso.vistos}/${progresso.total} • ${detalhes}\nToque em +1 para avançar ou em Visto para marcar o próximo.`,
+    body: `Slot ${configuracaoHotbar.slotAtivo + 1} • ${indice + 1}/${obras.length} • Progresso ${progresso.vistos}/${progresso.total} • ${detalhes}`,
     icon: imagem || "/icone-192.png",
     badge: "/icone-192.png",
     image: imagem || undefined,
     tag: "biblioteca-hotbar",
     renotify: false,
     requireInteraction: true,
-    actions: [
-      { action: "hotbar-plus-one", title: "+1" },
-      { action: "hotbar-seen", title: "✓ Visto" },
-    ],
+    actions: acoes.slice(0, limiteAcoes),
     data: {
       tipo: "hotbar",
       obraId: obra.id,
@@ -5986,7 +5992,16 @@ function navegarHotbar(direcao) {
   });
 }
 
-async function executarAcaoHotbar(acao, id) {
+async function executarAcaoHotbar(acao, id, slot) {
+  if (acao === "hotbar-next" || acao === "hotbar-previous") {
+    navegarHotbarDaNotificacao(
+      acao === "hotbar-next" ? 1 : -1,
+      id,
+      slot,
+    );
+    return;
+  }
+
   const obra = obrasCarregadas.find((item) => String(item.id) === String(id));
   if (!obra) {
     return;
@@ -6009,6 +6024,31 @@ async function executarAcaoHotbar(acao, id) {
   }
 }
 
+function navegarHotbarDaNotificacao(direcao, obraId, slotNotificacao) {
+  const indiceSlot = Number(slotNotificacao);
+  if (!Number.isInteger(indiceSlot) || indiceSlot < 0 || indiceSlot > 3) {
+    return;
+  }
+
+  const slot = configuracaoHotbar.slots[indiceSlot];
+  const indiceObra = slot.obraIds.indexOf(String(obraId));
+  if (indiceObra < 0 || slot.obraIds.length < 2) {
+    return;
+  }
+
+  configuracaoHotbar.slotAtivo = indiceSlot;
+  configuracaoHotbar.indicesAtuais[indiceSlot] =
+    (indiceObra + direcao + slot.obraIds.length) % slot.obraIds.length;
+  salvarConfiguracaoHotbar();
+  renderizarHotbar();
+  atualizarNotificacaoHotbar().catch((erro) => {
+    mostrarMensagem(
+      erro.message || "Não foi possível atualizar a notificação.",
+      "erro",
+    );
+  });
+}
+
 function processarAcaoHotbarPendente() {
   if (!hotbarPendente || !obrasCarregadas.length) {
     return;
@@ -6016,7 +6056,7 @@ function processarAcaoHotbarPendente() {
 
   const acao = hotbarPendente;
   hotbarPendente = null;
-  executarAcaoHotbar(acao.action, acao.obraId).catch((erro) => {
+  executarAcaoHotbar(acao.action, acao.obraId, acao.slot).catch((erro) => {
     mostrarMensagem(erro.message || "Não foi possível executar a ação.", "erro");
   });
 }
@@ -6156,6 +6196,7 @@ if ("serviceWorker" in navigator) {
       hotbarPendente = {
         action: evento.data.action,
         obraId: evento.data.obraId,
+        slot: evento.data.slot,
       };
       processarAcaoHotbarPendente();
     }
@@ -6167,9 +6208,11 @@ if (parametrosHotbar.has("hotbar-action") && parametrosHotbar.has("obra")) {
   hotbarPendente = {
     action: parametrosHotbar.get("hotbar-action"),
     obraId: parametrosHotbar.get("obra"),
+    slot: parametrosHotbar.get("slot"),
   };
   parametrosHotbar.delete("hotbar-action");
   parametrosHotbar.delete("obra");
+  parametrosHotbar.delete("slot");
   const buscaRestante = parametrosHotbar.toString();
   window.history.replaceState(
     {},
