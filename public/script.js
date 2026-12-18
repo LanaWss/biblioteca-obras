@@ -1962,6 +1962,7 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
   const token = localStorage.getItem("token");
 
   if (!token) {
+    window.NativeHotbar?.cancelNotification?.();
     window.location.href = "/login.html";
 
     return;
@@ -2456,6 +2457,7 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
       lista.setAttribute("aria-busy", "false");
 
       if (erro.status === 401) {
+        window.NativeHotbar?.cancelNotification?.();
         localStorage.removeItem("token");
 
         window.location.href = "/login.html";
@@ -5916,6 +5918,43 @@ function sincronizarObrasHotbar() {
 }
 
 async function atualizarNotificacaoHotbar() {
+  const obras = obrasDoSlotHotbar();
+  const notificacaoAtiva =
+    configuracaoHotbar.notificacaoAtiva && obras.length > 0;
+  const nativa = window.NativeHotbar;
+
+  if (!notificacaoAtiva) {
+    nativa?.cancelNotification?.();
+  }
+
+  if (nativa?.showNotification) {
+    if (!notificacaoAtiva) {
+      return;
+    }
+
+    const indice = configuracaoHotbar.indicesAtuais[configuracaoHotbar.slotAtivo];
+    const obra = obras[indice];
+    const progresso = calcularProgresso(obra);
+    const imagem = imagemNotificacaoHotbar(obra);
+    const imagemNativa =
+      imagem.startsWith("data:") && imagem.length > 6 * 1024 * 1024
+        ? ""
+        : imagem;
+    nativa.showNotification(
+      JSON.stringify({
+        title: obterTituloExibicao(obra),
+        body: `Progresso ${progresso.vistos}/${progresso.total}`,
+        image: imagemNativa,
+        obraId: obra.id,
+        slot: configuracaoHotbar.slotAtivo,
+        indice,
+        total: obras.length,
+        enabled: true,
+      }),
+    );
+    return;
+  }
+
   if (!("serviceWorker" in navigator) || !("Notification" in window)) {
     return;
   }
@@ -5925,16 +5964,7 @@ async function atualizarNotificacaoHotbar() {
     tag: "biblioteca-hotbar",
   });
 
-  if (
-    !configuracaoHotbar.notificacaoAtiva ||
-    Notification.permission !== "granted"
-  ) {
-    notificacoes.forEach((notificacao) => notificacao.close());
-    return;
-  }
-
-  const obras = obrasDoSlotHotbar();
-  if (!obras.length) {
+  if (!notificacaoAtiva || Notification.permission !== "granted") {
     notificacoes.forEach((notificacao) => notificacao.close());
     return;
   }
@@ -6159,13 +6189,25 @@ document
   .getElementById("ativar-notificacao-hotbar")
   .addEventListener("change", async (evento) => {
     const ativar = evento.target.checked;
-    if (ativar && (!("Notification" in window) || !("serviceWorker" in navigator))) {
+    const usarNotificacaoNativa = Boolean(
+      window.NativeHotbar?.showNotification,
+    );
+
+    if (
+      ativar &&
+      !usarNotificacaoNativa &&
+      (!("Notification" in window) || !("serviceWorker" in navigator))
+    ) {
       evento.target.checked = false;
       mostrarMensagem("Este navegador não suporta notificações.", "erro");
       return;
     }
 
-    if (ativar && Notification.permission !== "granted") {
+    if (
+      ativar &&
+      !usarNotificacaoNativa &&
+      Notification.permission !== "granted"
+    ) {
       const permissao = await Notification.requestPermission();
       if (permissao !== "granted") {
         evento.target.checked = false;
@@ -6189,6 +6231,14 @@ document
       mostrarMensagem(erro.message || "Não foi possível ativar a notificação.", "erro");
     }
   });
+
+window.addEventListener("native-hotbar-permission-denied", () => {
+  configuracaoHotbar.notificacaoAtiva = false;
+  salvarConfiguracaoHotbar();
+  document.getElementById("ativar-notificacao-hotbar").checked = false;
+  window.NativeHotbar?.cancelNotification?.();
+  mostrarMensagem("Permissão para notificações não concedida.", "erro");
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", (evento) => {
@@ -6228,6 +6278,7 @@ document.getElementById("botao-sair").addEventListener("click", () => {
     return;
   }
 
+  window.NativeHotbar?.cancelNotification?.();
   localStorage.removeItem("token");
 
   window.location.href = "/login.html";

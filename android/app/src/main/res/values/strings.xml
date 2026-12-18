@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Biblioteca de Obras</string>
+    <string name="hotbar_channel_name">Hotbar</string>
+    <string name="hotbar_channel_description">Obra e progresso da hotbar</string>
+</resources>

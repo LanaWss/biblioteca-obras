@@ -121,6 +121,20 @@ Na primeira utilização:
 
 O banco local será salvo como `obras.db`, caso `DB_PATH` não seja informado. Esse arquivo contém os dados da instalação local e não deve ser compartilhado.
 
+## App Android complementar
+
+O diretório `android/` contém um cliente Android nativo que abre a aplicação web publicada em um WebView. A notificação nativa tenta manter **‹**, **+1**, **Visto** e **›** no layout compacto; o layout expandido também oferece a navegação entre obras. As ações abrem a obra correspondente na aplicação web e reutilizam as rotas atuais para atualizar o progresso.
+
+Para compilar, instale o Android Studio com Android SDK 35, JDK 17 e Gradle 8.9 ou superior. O app usa por padrão `https://biblioteca-obras.up.railway.app/`. Para apontar para outra URL HTTPS, use `-PwebAppUrl=https://seu-dominio/` no comando:
+
+```powershell
+gradle -p android :app:assembleDebug
+```
+
+O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`. A permissão de notificações deve ser concedida no primeiro uso no Android 13 ou superior. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
+
+Valide em diferentes versões e fabricantes antes de distribuir: Android 8 ou superior, incluindo aparelhos Pixel/AOSP e Samsung One UI. Fabricantes podem alterar a aparência das notificações, mesmo usando layouts nativos recolhido e expandido.
+
 ## Fluxo de sugestões de obras
 
 Para permitir que usuários contribuam com o catálogo:

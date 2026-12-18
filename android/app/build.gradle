@@ -1,0 +1,41 @@
+plugins {
+    id "com.android.application"
+}
+
+def webAppUrl = providers.gradleProperty("webAppUrl")
+    .orElse(providers.environmentVariable("WEB_APP_URL"))
+    .orElse("https://biblioteca-obras.up.railway.app/")
+    .get()
+if (!webAppUrl.startsWith("https://")) {
+    throw new GradleException(
+        "Configure webAppUrl with the HTTPS URL of the deployed application."
+    )
+}
+def escapedWebAppUrl = webAppUrl.replace("\\", "\\\\").replace("\"", "\\\"")
+
+android {
+    namespace "com.lanawss.bibliotecaobras"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.lanawss.bibliotecaobras"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        buildConfigField "String", "WEB_APP_URL", "\"${escapedWebAppUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.15.0"
+}
