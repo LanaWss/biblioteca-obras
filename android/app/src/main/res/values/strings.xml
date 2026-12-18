@@ -2,4 +2,8 @@
     <string name="app_name">Biblioteca de Obras</string>
     <string name="hotbar_channel_name">Hotbar</string>
     <string name="hotbar_channel_description">Obra e progresso da hotbar</string>
+    <string name="hotbar_action_previous">Anterior</string>
+    <string name="hotbar_action_increment">+1</string>
+    <string name="hotbar_action_seen">Visto</string>
+    <string name="hotbar_action_next">Próxima</string>
 </resources>

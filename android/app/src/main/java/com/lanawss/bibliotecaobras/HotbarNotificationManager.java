@@ -14,7 +14,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Base64;
 import android.util.Log;
-import android.widget.RemoteViews;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -300,17 +299,6 @@ final class HotbarNotificationManager {
             + " • " + (indice + 1) + "/" + Math.max(total, 1)
             + " • " + data.optString("body", "");
 
-        RemoteViews compact = new RemoteViews(
-            context.getPackageName(),
-            R.layout.notification_hotbar_collapsed
-        );
-        RemoteViews expanded = new RemoteViews(
-            context.getPackageName(),
-            R.layout.notification_hotbar_expanded
-        );
-        populate(compact, data, title, progress, cover);
-        populate(expanded, data, title, progress, cover);
-
         NotificationCompat.Builder builder = new NotificationCompat.Builder(
             context,
             CHANNEL_ID
@@ -318,8 +306,6 @@ final class HotbarNotificationManager {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(progress)
-            .setCustomContentView(compact)
-            .setCustomBigContentView(expanded)
             .setContentIntent(pendingIntent(data, null))
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOngoing(true)
@@ -327,38 +313,33 @@ final class HotbarNotificationManager {
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
 
-        notifications.notify(NOTIFICATION_ID, builder.build());
-    }
-
-    private void populate(
-        RemoteViews views,
-        JSONObject data,
-        String title,
-        String progress,
-        Bitmap cover
-    ) {
-        views.setTextViewText(R.id.hotbar_title, title);
-        views.setTextViewText(R.id.hotbar_progress, progress);
         if (cover != null) {
-            views.setImageViewBitmap(R.id.hotbar_cover, cover);
+            builder.setLargeIcon(cover);
         }
+        builder
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(progress))
+            .addAction(
+                R.drawable.ic_hotbar_previous,
+                context.getString(R.string.hotbar_action_previous),
+                pendingIntent(data, "hotbar-previous")
+            )
+            .addAction(
+                R.drawable.ic_hotbar_increment,
+                context.getString(R.string.hotbar_action_increment),
+                pendingIntent(data, "hotbar-plus-one")
+            )
+            .addAction(
+                R.drawable.ic_hotbar_seen,
+                context.getString(R.string.hotbar_action_seen),
+                pendingIntent(data, "hotbar-seen")
+            )
+            .addAction(
+                R.drawable.ic_hotbar_next,
+                context.getString(R.string.hotbar_action_next),
+                pendingIntent(data, "hotbar-next")
+            );
 
-        views.setOnClickPendingIntent(
-            R.id.hotbar_plus_one,
-            pendingIntent(data, "hotbar-plus-one")
-        );
-        views.setOnClickPendingIntent(
-            R.id.hotbar_seen,
-            pendingIntent(data, "hotbar-seen")
-        );
-        views.setOnClickPendingIntent(
-            R.id.hotbar_previous,
-            pendingIntent(data, "hotbar-previous")
-        );
-        views.setOnClickPendingIntent(
-            R.id.hotbar_next,
-            pendingIntent(data, "hotbar-next")
-        );
+        notifications.notify(NOTIFICATION_ID, builder.build());
     }
 
     private PendingIntent pendingIntent(JSONObject data, String action) {
