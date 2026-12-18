@@ -6263,6 +6263,16 @@ window.addEventListener("native-hotbar-permission-denied", () => {
   );
 });
 
+window.addEventListener("native-hotbar-error", () => {
+  configuracaoHotbar.notificacaoAtiva = false;
+  salvarConfiguracaoHotbar();
+  document.getElementById("ativar-notificacao-hotbar").checked = false;
+  mostrarMensagem(
+    "O Android recusou a notificação. Confira a permissão e o canal Hotbar nas configurações do app.",
+    "erro",
+  );
+});
+
 function atualizarBotaoDownloadApk() {
   const botao = document.getElementById("botao-baixar-apk");
   const icone = botao?.querySelector("i");

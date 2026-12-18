@@ -78,19 +78,19 @@ final class HotbarNotificationManager {
         manager.createNotificationChannel(channel);
     }
 
-    void show(String payload) {
+    boolean show(String payload) {
         JSONObject data;
         try {
             data = new JSONObject(payload);
         } catch (JSONException erro) {
             Log.e(TAG, "Dados inválidos para a notificação da hotbar.", erro);
             cancel();
-            return;
+            return false;
         }
 
         if (!data.optBoolean("enabled", false) || !canPostNotifications()) {
             cancel();
-            return;
+            return false;
         }
 
         createChannel();
@@ -100,7 +100,7 @@ final class HotbarNotificationManager {
 
         String image = data.optString("image", "");
         if (image.isEmpty()) {
-            return;
+            return true;
         }
 
         imageExecutor.execute(() -> {
@@ -110,6 +110,7 @@ final class HotbarNotificationManager {
             }
             showNotification(data, bitmap);
         });
+        return true;
     }
 
     void cancel() {
@@ -243,11 +244,26 @@ final class HotbarNotificationManager {
         if (!notifications.areNotificationsEnabled()) {
             return false;
         }
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-            || ContextCompat.checkSelfPermission(
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED;
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager = context.getSystemService(
+                NotificationManager.class
+            );
+            NotificationChannel channel = manager.getNotificationChannel(
+                CHANNEL_ID
+            );
+            return channel == null ||
+                channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
+        }
+        return true;
     }
 
     private void savePayload(JSONObject data) {
@@ -300,6 +316,8 @@ final class HotbarNotificationManager {
             CHANNEL_ID
         )
             .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(progress)
             .setCustomContentView(compact)
             .setCustomBigContentView(expanded)
             .setContentIntent(pendingIntent(data, null))

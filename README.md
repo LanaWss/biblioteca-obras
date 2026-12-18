@@ -131,7 +131,7 @@ Para compilar, instale o Android Studio com Android SDK 35, JDK 17 e Gradle 8.9 
 gradle -p android :app:assembleDebug
 ```
 
-O número e o nome da versão ficam em `public/apk-version.json`, usado tanto pelo build Android quanto pelo botão de download para identificar versões desatualizadas. O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`; copie-o para `public/biblioteca-obras.apk` e publique ambos os arquivos juntos. A permissão de notificações deve ser concedida no Android 13 ou superior. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
+O número e o nome da versão ficam em `public/apk-version.json`, usado tanto pelo build Android quanto pelo botão de download para identificar versões desatualizadas. O APK de depuração será gerado em `android/app/build/outputs/apk/debug/app-debug.apk`; copie-o para `public/biblioteca-obras.apk` e publique ambos os arquivos juntos. A permissão de notificações deve ser concedida no Android 13 ou superior, e o canal **Hotbar** precisa estar habilitado nas configurações de notificações do app. A notificação da hotbar é local ao app e não exige Firebase; as notificações Push existentes da versão web continuam usando VAPID.
 
 Valide em diferentes versões e fabricantes antes de distribuir: Android 8 ou superior, incluindo aparelhos Pixel/AOSP e Samsung One UI. Fabricantes podem alterar a aparência das notificações, mesmo usando layouts nativos recolhido e expandido.
 

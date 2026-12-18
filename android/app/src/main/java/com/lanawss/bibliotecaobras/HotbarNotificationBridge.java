@@ -90,7 +90,7 @@ public final class HotbarNotificationBridge {
             return;
         }
 
-        notificationManager.show(payload);
+        postNotification(payload);
     }
 
     void onNotificationPermissionResult(boolean granted) {
@@ -107,8 +107,22 @@ public final class HotbarNotificationBridge {
             return;
         }
 
-        notificationManager.show(pendingPayload);
+        postNotification(pendingPayload);
         pendingPayload = null;
+    }
+
+    private void postNotification(String payload) {
+        try {
+            if (!notificationManager.show(payload)) {
+                notifyPermissionDenied();
+            }
+        } catch (IllegalArgumentException | SecurityException erro) {
+            Log.e(TAG, "O Android recusou a notificação da hotbar.", erro);
+            webView.post(() -> webView.evaluateJavascript(
+                "window.dispatchEvent(new Event('native-hotbar-error'))",
+                null
+            ));
+        }
     }
 
     private void notifyPermissionDenied() {
