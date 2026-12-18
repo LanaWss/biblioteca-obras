@@ -1,4 +1,4 @@
-const CACHE = "biblioteca-obras-shell-v36";
+const CACHE = "biblioteca-obras-shell-v37";
 const RECURSOS = [
   "/login.html",
   "/index.html",

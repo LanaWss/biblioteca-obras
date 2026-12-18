@@ -1041,6 +1041,10 @@ body:not(.pagina-login) [role="button"] {
   height: auto;
 }
 
+.cards.oculto-por-filtro {
+  display: none !important;
+}
+
 .acoes-rapidas-card {
   display: contents;
 }

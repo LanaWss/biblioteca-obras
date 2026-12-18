@@ -299,9 +299,6 @@ final class HotbarNotificationManager {
             CHANNEL_ID
         )
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(progress)
-            .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(compact)
             .setCustomBigContentView(expanded)
             .setContentIntent(pendingIntent(data, null))
@@ -310,10 +307,6 @@ final class HotbarNotificationManager {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
-
-        if (cover != null) {
-            builder.setLargeIcon(cover);
-        }
 
         notifications.notify(NOTIFICATION_ID, builder.build());
     }
@@ -329,8 +322,6 @@ final class HotbarNotificationManager {
         views.setTextViewText(R.id.hotbar_progress, progress);
         if (cover != null) {
             views.setImageViewBitmap(R.id.hotbar_cover, cover);
-        } else {
-            views.setImageViewResource(R.id.hotbar_cover, R.drawable.ic_launcher);
         }
 
         views.setOnClickPendingIntent(

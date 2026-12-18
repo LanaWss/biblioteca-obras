@@ -793,6 +793,7 @@ const filtroStatus = document.getElementById("filtro-status");
 const filtroProgresso = document.getElementById("filtro-progresso");
 
 const filtroFavorito = document.getElementById("filtro-favorito");
+const indiceBuscaObras = new WeakMap();
 
 function normalizarTexto(valor) {
   return valor
@@ -847,13 +848,18 @@ function obterObrasFiltradas() {
   const termo = normalizarTexto(buscarObras.value.trim());
 
   return obrasCarregadas.filter((obra) => {
-    const titulosAlternativos = Array.isArray(obra.titulos_alternativos)
-      ? obra.titulos_alternativos
-      : lerConteudoObra(obra.titulos_alternativos);
+    let textoBusca = indiceBuscaObras.get(obra);
+    if (textoBusca === undefined) {
+      const titulosAlternativos = Array.isArray(obra.titulos_alternativos)
+        ? obra.titulos_alternativos
+        : lerConteudoObra(obra.titulos_alternativos);
+      textoBusca = [obra.title, ...titulosAlternativos]
+        .map((titulo) => normalizarTexto(String(titulo || "")))
+        .join(" ");
+      indiceBuscaObras.set(obra, textoBusca);
+    }
 
-    const nomeCombina = [obra.title, ...titulosAlternativos].some((titulo) =>
-      normalizarTexto(titulo || "").includes(termo),
-    );
+    const nomeCombina = !termo || textoBusca.includes(termo);
 
     const tipoCombina =
       !filtroTipo.value ||
@@ -864,29 +870,42 @@ function obterObrasFiltradas() {
     const statusCombina =
       !filtroStatus.value || obra.status === filtroStatus.value;
 
-    const progresso = calcularProgresso(obra);
+    const favoritoCombina =
+      !filtroFavorito.value ||
+      (filtroFavorito.value === "favoritos" && obra.favorito === 1);
 
-    const progressoCombina =
-      !filtroProgresso.value ||
+    if (!nomeCombina || !tipoCombina || !statusCombina || !favoritoCombina) {
+      return false;
+    }
+
+    if (!filtroProgresso.value) {
+      return true;
+    }
+
+    const progresso = calcularProgresso(obra);
+    return (
       (filtroProgresso.value === "nao-comecou" && progresso.vistos === 0) ||
       (filtroProgresso.value === "completo" &&
         progresso.total > 0 &&
         progresso.vistos === progresso.total) ||
       (filtroProgresso.value === "pendente" &&
-        progresso.vistos < progresso.total);
-
-    const favoritoCombina =
-      !filtroFavorito.value ||
-      (filtroFavorito.value === "favoritos" && obra.favorito === 1);
-
-    return (
-      nomeCombina &&
-      tipoCombina &&
-      statusCombina &&
-      progressoCombina &&
-      favoritoCombina
+        progresso.vistos < progresso.total)
     );
   });
+}
+
+function atualizarVisibilidadeObras() {
+  const idsVisiveis = new Set(
+    obterObrasFiltradas().map((obra) => String(obra.id)),
+  );
+  document
+    .querySelectorAll("#lista-obras > [data-card-id]")
+    .forEach((card) => {
+      card.classList.toggle(
+        "oculto-por-filtro",
+        !idsVisiveis.has(card.dataset.cardId),
+      );
+    });
 }
 
 function lerConteudoObra(valor) {
@@ -2046,7 +2065,7 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
       lista.innerHTML = "";
       lista.setAttribute("aria-busy", "false");
 
-      obterObrasFiltradas().forEach((obra) => {
+      obrasCarregadas.forEach((obra) => {
         let conteudo = "";
 
         const progresso = calcularProgresso(obra);
@@ -2447,6 +2466,7 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
           configurarImagemCard(card, obra);
         }
       });
+      atualizarVisibilidadeObras();
     })
     .catch((erro) => {
       if (erro.name === "AbortError") {
@@ -2612,6 +2632,7 @@ function sincronizarObras() {
 window.addEventListener("pageshow", () => {
   clearTimeout(temporizadorBusca);
   buscarObras.value = "";
+  atualizarVisibilidadeObras();
   sincronizarObras();
 });
 
@@ -2629,24 +2650,24 @@ buscarObras.addEventListener("input", () => {
   clearTimeout(temporizadorBusca);
 
   temporizadorBusca = setTimeout(() => {
-    carregarObras(false);
-  }, 120);
+    atualizarVisibilidadeObras();
+  }, 60);
 });
 
 filtroTipo.addEventListener("change", () => {
-  carregarObras(false);
+  atualizarVisibilidadeObras();
 });
 
 filtroStatus.addEventListener("change", () => {
-  carregarObras(false);
+  atualizarVisibilidadeObras();
 });
 
 filtroProgresso.addEventListener("change", () => {
-  carregarObras(false);
+  atualizarVisibilidadeObras();
 });
 
 filtroFavorito.addEventListener("change", () => {
-  carregarObras(false);
+  atualizarVisibilidadeObras();
 });
 
 document.getElementById("abrir-filtros").addEventListener("click", () => {
@@ -2668,7 +2689,7 @@ document.getElementById("limpar-filtros").addEventListener("click", () => {
 
   filtroFavorito.value = "";
 
-  carregarObras(false);
+  atualizarVisibilidadeObras();
 });
 
 document
