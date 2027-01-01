@@ -95,6 +95,7 @@ function criarTransportadorEmail() {
 }
 
 const TEMPO_EXPIRACAO_RECUPERACAO_MS = 60 * 60 * 1000;
+const ESCOPO_TOKEN_HOTBAR = "hotbar-progress";
 
 function criarHashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -330,7 +331,64 @@ function verificarToken(req, res, next) {
   const token = autorizacao.replace(/^Bearer\s+/i, "");
 
   try {
-    req.usuario = jwt.verify(token, SEGREDO_JWT);
+    const usuario = jwt.verify(token, SEGREDO_JWT);
+    if (usuario.scope) {
+      return responderErro(res, 401, "Token inválido");
+    }
+    req.usuario = usuario;
+    return next();
+  } catch (erro) {
+    return responderErro(res, 401, "Token inválido");
+  }
+}
+
+function verificarTokenObraHotbar(req, res, next) {
+  const autorizacao = req.headers.authorization;
+
+  if (!autorizacao || !/^Bearer\s+\S+$/i.test(autorizacao)) {
+    return responderErro(res, 401, "Token não informado");
+  }
+
+  const token = autorizacao.replace(/^Bearer\s+/i, "");
+
+  try {
+    const usuario = jwt.verify(token, SEGREDO_JWT);
+    if (!usuario.scope) {
+      req.usuario = usuario;
+      return next();
+    }
+
+    if (
+      usuario.scope !== ESCOPO_TOKEN_HOTBAR ||
+      usuario.aud !== "biblioteca-hotbar" ||
+      !Number.isSafeInteger(usuario.id) ||
+      !Array.isArray(usuario.obraIds)
+    ) {
+      return responderErro(res, 401, "Token inválido");
+    }
+
+    if (!usuario.obraIds.includes(String(req.params.id))) {
+      return responderErro(res, 403, "A obra não está autorizada na hotbar");
+    }
+
+    if (
+      req.method === "PATCH" &&
+      (
+        !req.body ||
+        typeof req.body !== "object" ||
+        Object.keys(req.body).some(
+          (campo) => !["temporadas", "volumes"].includes(campo),
+        ) ||
+        (req.body.temporadas !== undefined &&
+          !Array.isArray(req.body.temporadas)) ||
+        (req.body.volumes !== undefined &&
+          !Array.isArray(req.body.volumes))
+      )
+    ) {
+      return responderErro(res, 403, "A hotbar só pode atualizar o progresso");
+    }
+
+    req.usuario = { id: usuario.id };
     return next();
   } catch (erro) {
     return responderErro(res, 401, "Token inválido");
@@ -1554,6 +1612,48 @@ app.get("/obras", verificarToken, (req, res) => {
   res.json(obras);
 });
 
+app.post("/hotbar/token", verificarToken, (req, res) => {
+  const idsRecebidos = req.body?.obraIds;
+  if (
+    !Array.isArray(idsRecebidos) ||
+    idsRecebidos.length === 0 ||
+    idsRecebidos.some(
+      (id) =>
+        !(
+          (typeof id === "string" && /^\d+$/.test(id)) ||
+          Number.isSafeInteger(id)
+        ) ||
+        !Number.isSafeInteger(Number(id)) ||
+        Number(id) < 1,
+    )
+  ) {
+    return responderErro(res, 400, "A lista de obras da hotbar é inválida");
+  }
+
+  const obraIds = [...new Set(idsRecebidos.map((id) => String(Number(id))))];
+  const obrasDoUsuario = new Set(
+    db
+      .prepare("SELECT id FROM obras WHERE usuario_id = ?")
+      .all(req.usuario.id)
+      .map((obra) => String(obra.id)),
+  );
+  if (obraIds.some((id) => !obrasDoUsuario.has(id))) {
+    return responderErro(res, 403, "A hotbar contém uma obra não autorizada");
+  }
+
+  const token = jwt.sign(
+    {
+      id: req.usuario.id,
+      scope: ESCOPO_TOKEN_HOTBAR,
+      obraIds,
+    },
+    SEGREDO_JWT,
+    { expiresIn: "30d", audience: "biblioteca-hotbar" },
+  );
+
+  res.json({ token });
+});
+
 app.get("/catalogo-obras", verificarToken, (req, res) => {
   const registros = db.prepare("SELECT id, dados FROM catalogo_obras ORDER BY id DESC").all();
   const obras = registros.map((registro) => {
@@ -1864,7 +1964,7 @@ app.delete("/obras/:id/notificacoes", verificarToken, (req, res) => {
   });
 });
 
-app.get("/obras/:id", verificarToken, (req, res) => {
+app.get("/obras/:id", verificarTokenObraHotbar, (req, res) => {
   const id = Number(req.params.id);
 
   const obra = db
@@ -2371,7 +2471,7 @@ app.patch("/obras/ordem", verificarToken, (req, res) => {
   });
 });
 
-app.patch("/obras/:id", verificarToken, (req, res) => {
+app.patch("/obras/:id", verificarTokenObraHotbar, (req, res) => {
   const id = Number(req.params.id);
   const obra = req.body;
 

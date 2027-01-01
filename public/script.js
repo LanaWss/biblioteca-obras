@@ -222,6 +222,64 @@ function obterConfiguracaoCard(id) {
   return configuracao;
 }
 
+function obterComponentesCor(cor) {
+  const valor = String(cor || "").trim();
+  const hexadecimal = valor.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hexadecimal) {
+    const digitos = hexadecimal[1].length === 3
+      ? hexadecimal[1].split("").map((digito) => digito + digito).join("")
+      : hexadecimal[1];
+    return [0, 2, 4].map((indice) =>
+      parseInt(digitos.slice(indice, indice + 2), 16)
+    );
+  }
+
+  const rgb = valor.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);
+  if (rgb) {
+    return rgb.slice(1).map((componente) =>
+      Math.min(255, Number(componente))
+    );
+  }
+
+  return null;
+}
+
+function obterLuminanciaCor(componentes) {
+  const canais = componentes.map((componente) => {
+    const valor = componente / 255;
+    return valor <= 0.04045
+      ? valor / 12.92
+      : ((valor + 0.055) / 1.055) ** 2.4;
+  });
+  return canais[0] * 0.2126 + canais[1] * 0.7152 + canais[2] * 0.0722;
+}
+
+function obterCorComContraste(corTexto, corFundo, contrasteMinimo = 4.5) {
+  const componentesTexto = obterComponentesCor(corTexto);
+  const componentesFundo = obterComponentesCor(corFundo);
+  if (!componentesFundo) {
+    return componentesTexto ? corTexto : "#111111";
+  }
+  if (!componentesTexto) {
+    return obterLuminanciaCor(componentesFundo) > 0.179
+      ? "#111111"
+      : "#ffffff";
+  }
+
+  const luminanciaTexto = obterLuminanciaCor(componentesTexto);
+  const luminanciaFundo = obterLuminanciaCor(componentesFundo);
+  const contraste =
+    (Math.max(luminanciaTexto, luminanciaFundo) + 0.05) /
+    (Math.min(luminanciaTexto, luminanciaFundo) + 0.05);
+  if (contraste >= contrasteMinimo) {
+    return corTexto;
+  }
+
+  const contrastePreto = (luminanciaFundo + 0.05) / 0.05;
+  const contrasteBranco = 1.05 / (luminanciaFundo + 0.05);
+  return contrastePreto >= contrasteBranco ? "#111111" : "#ffffff";
+}
+
 function aplicarConfiguracaoCard(card, configuracao) {
   const estilosPerfil = getComputedStyle(document.documentElement);
   const usarPadraoPerfil = !configuracao.tipoFiltro;
@@ -328,6 +386,40 @@ function aplicarConfiguracaoCard(card, configuracao) {
   } else if (!usarPadraoPerfil) {
     card.style.removeProperty("--card-cor-botoes");
   }
+
+  const corTextoCard = !usarPadraoPerfil &&
+      configuracao.corTextoCardPersonalizada &&
+      configuracao.corTextoCard
+    ? configuracao.corTextoCard
+    : estilosPerfil.getPropertyValue("--cor-titulos-configurada").trim() ||
+      estilosPerfil.getPropertyValue("--cor-titulos-personalizada").trim();
+  const corTextoProgresso =
+    configuracao.corTextoProgressoPersonalizada === true
+      ? configuracao.corTextoProgresso
+      : estilosPerfil.getPropertyValue("--cor-textos-configurada").trim() ||
+        estilosPerfil.getPropertyValue("--cor-textos-personalizada").trim();
+  const corFundoBotoes =
+    !usarPadraoPerfil &&
+    configuracao.corBotoesPersonalizada === true &&
+    configuracao.corBotoes
+      ? configuracao.corBotoes
+      : estilosPerfil.getPropertyValue("--cor-botoes-personalizada").trim();
+  const corTextoBotoes =
+    estilosPerfil.getPropertyValue("--cor-conteudo-botoes-configurada").trim() ||
+    estilosPerfil.getPropertyValue("--cor-conteudo-botoes-personalizada").trim();
+
+  card.style.setProperty(
+    "--card-cor-texto-legivel",
+    obterCorComContraste(corTextoCard, "#525252"),
+  );
+  card.style.setProperty(
+    "--card-cor-texto-progresso-legivel",
+    obterCorComContraste(corTextoProgresso, "#525252"),
+  );
+  card.style.setProperty(
+    "--card-cor-conteudo-botoes-legivel",
+    obterCorComContraste(corTextoBotoes, corFundoBotoes),
+  );
 }
 
 function salvarConfiguracaoCard(id, configuracao) {
@@ -460,19 +552,19 @@ function preencherConfiguracaoCard(configuracao) {
   document.getElementById("cor-texto-card").value =
     configuracao.corTextoCard ||
     getComputedStyle(document.documentElement)
-      .getPropertyValue("--cor-titulos-personalizada")
+      .getPropertyValue("--cor-titulos-configurada")
       .trim() ||
     "#ffffff";
   document.getElementById("cor-texto-progresso-card").value =
     configuracao.corTextoProgresso ||
     getComputedStyle(document.documentElement)
-      .getPropertyValue("--cor-textos-personalizada")
+      .getPropertyValue("--cor-textos-configurada")
       .trim() ||
     "#ffffff";
   document.getElementById("cor-barra-progresso-card").value =
     configuracao.corBarraProgresso ||
     getComputedStyle(document.documentElement)
-      .getPropertyValue("--cor-conteudo-botoes-personalizada")
+      .getPropertyValue("--cor-conteudo-botoes-configurada")
       .trim() ||
     "#ffffff";
 }
@@ -802,6 +894,20 @@ function normalizarTexto(valor) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+function obterTextoBuscaObra(obra) {
+  let textoBusca = indiceBuscaObras.get(obra);
+  if (textoBusca === undefined) {
+    const titulosAlternativos = Array.isArray(obra.titulos_alternativos)
+      ? obra.titulos_alternativos
+      : lerConteudoObra(obra.titulos_alternativos);
+    textoBusca = [obra.title, ...titulosAlternativos]
+      .map((titulo) => normalizarTexto(String(titulo || "")))
+      .join(" ");
+    indiceBuscaObras.set(obra, textoBusca);
+  }
+  return textoBusca;
+}
+
 function escaparHtml(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, (caractere) => ({
     "&": "&amp;",
@@ -848,18 +954,8 @@ function obterObrasFiltradas() {
   const termo = normalizarTexto(buscarObras.value.trim());
 
   return obrasCarregadas.filter((obra) => {
-    let textoBusca = indiceBuscaObras.get(obra);
-    if (textoBusca === undefined) {
-      const titulosAlternativos = Array.isArray(obra.titulos_alternativos)
-        ? obra.titulos_alternativos
-        : lerConteudoObra(obra.titulos_alternativos);
-      textoBusca = [obra.title, ...titulosAlternativos]
-        .map((titulo) => normalizarTexto(String(titulo || "")))
-        .join(" ");
-      indiceBuscaObras.set(obra, textoBusca);
-    }
-
-    const nomeCombina = !termo || textoBusca.includes(termo);
+    const nomeCombina =
+      !termo || obterTextoBuscaObra(obra).includes(termo);
 
     const tipoCombina =
       !filtroTipo.value ||
@@ -1933,7 +2029,7 @@ async function avancarProgresso(id, botao, tipoEscolhido) {
       });
     }
 
-    await carregarObras();
+    await carregarObras(false, true, id);
 
     const resumo = avancos
       .map(
@@ -1976,7 +2072,11 @@ function mostrarSkeletonObras() {
   `).join("");
 }
 
-function carregarObras(atualizarDados = true, mostrarErros = true) {
+function carregarObras(
+  atualizarDados = true,
+  mostrarErros = true,
+  obraIdParaRenderizar = null,
+) {
   migrarCartoesLegado();
   const token = localStorage.getItem("token");
 
@@ -2048,7 +2148,10 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
       );
 
       const lista = document.getElementById("lista-obras");
+      const somenteUmCard =
+        !atualizarDados && obraIdParaRenderizar !== null;
       const dadosNaoMudaram =
+        atualizarDados &&
         obrasCarregadas.length > 0 &&
         JSON.stringify(obras) === JSON.stringify(obrasCarregadas);
 
@@ -2062,10 +2165,18 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
         return;
       }
 
-      lista.innerHTML = "";
+      if (!somenteUmCard) {
+        lista.innerHTML = "";
+      }
       lista.setAttribute("aria-busy", "false");
 
-      obrasCarregadas.forEach((obra) => {
+      const obrasParaRenderizar = somenteUmCard
+        ? obrasCarregadas.filter(
+            (obra) => String(obra.id) === String(obraIdParaRenderizar),
+          )
+        : obrasCarregadas;
+      obrasParaRenderizar.forEach((obra) => {
+        obterTextoBuscaObra(obra);
         let conteudo = "";
 
         const progresso = calcularProgresso(obra);
@@ -2296,7 +2407,7 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
             `
               : "";
 
-        lista.insertAdjacentHTML("beforeend", `
+        const htmlCard = `
           <div
             class="cards"
             data-card-id="${obra.id}"
@@ -2457,13 +2568,37 @@ function carregarObras(atualizarDados = true, mostrarErros = true) {
             </div>
 
           </div>
-        `);
+        `;
+
+        const cardExistente = somenteUmCard
+          ? lista.querySelector(`[data-card-id="${obra.id}"]`)
+          : null;
+        const progressoEstavaExpandido =
+          cardExistente?.classList.contains("progresso-expandido") || false;
+        if (cardExistente) {
+          cardExistente.insertAdjacentHTML("beforebegin", htmlCard);
+          cardExistente.remove();
+        } else {
+          lista.insertAdjacentHTML("beforeend", htmlCard);
+        }
 
         const card = lista.querySelector(`[data-card-id="${obra.id}"]`);
 
         if (card) {
           aplicarConfiguracaoCard(card, obterConfiguracaoCard(obra.id));
           configurarImagemCard(card, obra);
+          if (progressoEstavaExpandido) {
+            const detalhes = card.querySelector(".detalhes-card");
+            const botaoToggle = card.querySelector(
+              "button[data-card-progresso-toggle]",
+            );
+            if (detalhes && botaoToggle) {
+              detalhes.hidden = false;
+              card.classList.add("progresso-expandido");
+              botaoToggle.setAttribute("aria-expanded", "true");
+              botaoToggle.textContent = "Ocultar progresso";
+            }
+          }
         }
       });
       atualizarVisibilidadeObras();
@@ -2621,17 +2756,40 @@ document
     }
   });
 
-let temporizadorBusca;
+let quadroBusca = null;
+
+function limparEmailAutofillBusca() {
+  if (
+    document.activeElement === buscarObras ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buscarObras.value.trim())
+  ) {
+    return false;
+  }
+
+  buscarObras.value = "";
+  return true;
+}
 
 function sincronizarObras() {
-  if (document.visibilityState === "visible") {
+  if (
+    document.visibilityState === "visible" &&
+    document.activeElement !== buscarObras
+  ) {
     carregarObras(true, false);
   }
 }
 
 window.addEventListener("pageshow", () => {
-  clearTimeout(temporizadorBusca);
+  if (quadroBusca !== null) {
+    cancelAnimationFrame(quadroBusca);
+    quadroBusca = null;
+  }
   buscarObras.value = "";
+  requestAnimationFrame(() => {
+    if (limparEmailAutofillBusca()) {
+      atualizarVisibilidadeObras();
+    }
+  });
   atualizarVisibilidadeObras();
   sincronizarObras();
 });
@@ -2647,11 +2805,13 @@ setInterval(() => {
 }, 15000);
 
 buscarObras.addEventListener("input", () => {
-  clearTimeout(temporizadorBusca);
-
-  temporizadorBusca = setTimeout(() => {
-    atualizarVisibilidadeObras();
-  }, 60);
+  limparEmailAutofillBusca();
+  if (quadroBusca === null) {
+    quadroBusca = requestAnimationFrame(() => {
+      quadroBusca = null;
+      atualizarVisibilidadeObras();
+    });
+  }
 });
 
 filtroTipo.addEventListener("change", () => {
@@ -2806,7 +2966,7 @@ async function marcarProximoVisto(id, botao, tipo, indice) {
 
   const chave = tipo === "anime" ? "temporadas" : "volumes";
 
-  const itens = lerConteudoObra(obra[chave]);
+  const itens = lerConteudoObra(obra[chave]).map((item) => ({ ...item }));
 
   const item = itens[indice];
 
@@ -2869,6 +3029,9 @@ async function marcarProximoVisto(id, botao, tipo, indice) {
       return;
     }
 
+    obra[chave] = resultado[chave] || itens;
+    await carregarObras(false, true, id);
+
     mostrarMensagem(
       `${
         tipo === "anime" ? "Episódio" : "Capítulo"
@@ -2876,12 +3039,6 @@ async function marcarProximoVisto(id, botao, tipo, indice) {
       "sucesso",
     );
 
-    carregarObras(false).catch(() => {
-      mostrarMensagem(
-        "Capítulo salvo, mas não foi possível atualizar a lista.",
-        "aviso",
-      );
-    });
   } catch (erro) {
     mostrarMensagem("Não foi possível marcar como visto.", "erro");
   } finally {
@@ -5926,6 +6083,26 @@ function sincronizarObrasHotbar() {
   });
 }
 
+async function obterTokenHotbar(obraIds) {
+  const resposta = await fetch("/hotbar/token", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+    },
+    body: JSON.stringify({ obraIds }),
+  });
+  const resultado = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok || typeof resultado.token !== "string") {
+    throw new Error(
+      resultado.erro || "Não foi possível preparar a notificação da hotbar.",
+    );
+  }
+
+  return resultado.token;
+}
+
 async function atualizarNotificacaoHotbar() {
   const obras = obrasDoSlotHotbar();
   const notificacaoAtiva =
@@ -5949,6 +6126,9 @@ async function atualizarNotificacaoHotbar() {
       imagem.startsWith("data:") && imagem.length > 6 * 1024 * 1024
         ? ""
         : imagem;
+    const hotbarToken = await obterTokenHotbar(
+      obras.map((item) => String(item.id)),
+    );
     nativa.showNotification(
       JSON.stringify({
         title: obterTituloExibicao(obra),
@@ -5959,7 +6139,8 @@ async function atualizarNotificacaoHotbar() {
         indice,
         total: obras.length,
         obraIds: obras.map((item) => String(item.id)),
-        authToken: localStorage.getItem("token") || "",
+        hotbarToken,
+        authToken: hotbarToken,
         enabled: true,
       }),
     );
@@ -6552,11 +6733,11 @@ function lerPadroesVisuaisDoCss() {
     fonte: lerValor("--fonte-textos-personalizada", configuracoesVisuaisPadrao.fonte),
     botoes: lerValor("--secundary-color", configuracoesVisuaisPadrao.botoes),
     botoesTexto: lerValor(
-      "--cor-conteudo-botoes-personalizada",
+      "--cor-conteudo-botoes-configurada",
       configuracoesVisuaisPadrao.botoesTexto,
     ),
-    textos: lerValor("--cor-textos-personalizada", configuracoesVisuaisPadrao.textos),
-    titulos: lerValor("--cor-titulos-personalizada", configuracoesVisuaisPadrao.titulos),
+    textos: lerValor("--cor-textos-configurada", configuracoesVisuaisPadrao.textos),
+    titulos: lerValor("--cor-titulos-configurada", configuracoesVisuaisPadrao.titulos),
   };
 }
 
@@ -6665,13 +6846,46 @@ function aplicarConfiguracoesVisuais(configuracoes = {}) {
   );
   raiz.style.setProperty("--fonte-textos-personalizada", valores.fonte);
   raiz.style.setProperty("--cor-botoes-personalizada", valores.botoes);
+  raiz.style.setProperty("--cor-conteudo-botoes-configurada", valores.botoesTexto);
+  raiz.style.setProperty("--cor-textos-configurada", valores.textos);
+  raiz.style.setProperty("--cor-titulos-configurada", valores.titulos);
+  const fundoTexto = window.matchMedia("(max-width: 600px)").matches
+    ? valores.fundoCelularIntermediaria
+    : valores.fundoIntermediaria;
   raiz.style.setProperty(
     "--cor-conteudo-botoes-personalizada",
-    valores.botoesTexto,
+    obterCorComContraste(valores.botoesTexto, valores.botoes),
   );
-  raiz.style.setProperty("--cor-textos-personalizada", valores.textos);
-  raiz.style.setProperty("--cor-titulos-personalizada", valores.titulos);
+  raiz.style.setProperty(
+    "--cor-textos-personalizada",
+    obterCorComContraste(valores.textos, fundoTexto),
+  );
+  raiz.style.setProperty(
+    "--cor-titulos-personalizada",
+    obterCorComContraste(valores.titulos, fundoTexto),
+  );
+  raiz.style.setProperty(
+    "--cor-texto-cabecalho-legivel",
+    obterCorComContraste(valores.textos, "#f1d9f8"),
+  );
+  raiz.style.setProperty(
+    "--cor-titulo-cabecalho-legivel",
+    obterCorComContraste(valores.titulos, "#f1d9f8"),
+  );
+  raiz.style.setProperty(
+    "--cor-link-personalizada-legivel",
+    obterCorComContraste(valores.botoes, fundoTexto),
+  );
 }
+
+aplicarConfiguracoesVisuais(configuracoesVisuaisAtuais);
+window.addEventListener("resize", () => {
+  aplicarConfiguracoesVisuais(
+    visualEmEdicao
+      ? lerConfiguracoesVisuaisDoFormulario()
+      : configuracoesVisuaisAtuais,
+  );
+});
 
 function lerConfiguracoesVisuaisDoFormulario() {
   return {

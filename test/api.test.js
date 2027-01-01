@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
+const jwt = require("jsonwebtoken");
 
 const { app } = require("../index");
 
@@ -129,6 +130,87 @@ test("GET /obras/:id deve retornar uma obra", async () => {
   assert.strictEqual(obra.title, "Obra para consultar");
   assert.strictEqual(obra.tipo, "manga");
   assert.strictEqual(obra.status, "completa");
+});
+
+test("token da hotbar dura mais e só acessa progresso das obras autorizadas", async () => {
+  const obraPermitida = await criarObra({
+    title: "Obra autorizada pela hotbar",
+    tipo: "anime",
+    status: "lancando",
+    temporadas: [{ numero: 1, episodios: 12 }],
+  });
+  const obraForaDaHotbar = await criarObra({
+    title: "Obra fora da hotbar",
+    tipo: "manga",
+    status: "lancando",
+    volumes: [{ numero: 1, inicio: 1, fim: 10 }],
+  });
+  const respostaToken = await fetch(`${baseUrl}/hotbar/token`, {
+    method: "POST",
+    headers: headersComToken(),
+    body: JSON.stringify({ obraIds: [obraPermitida.id] }),
+  });
+  const { token } = await respostaToken.json();
+  const headersHotbar = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+
+  assert.strictEqual(respostaToken.status, 200);
+  assert.ok(token);
+  const claimsTokenHotbar = jwt.decode(token);
+  assert.ok(claimsTokenHotbar.exp - claimsTokenHotbar.iat > 2 * 60 * 60);
+
+  const tokenComIdInexistente = await fetch(`${baseUrl}/hotbar/token`, {
+    method: "POST",
+    headers: headersComToken(),
+    body: JSON.stringify({ obraIds: [Number.MAX_SAFE_INTEGER] }),
+  });
+  assert.strictEqual(tokenComIdInexistente.status, 403);
+
+  const tokenComIdInvalido = await fetch(`${baseUrl}/hotbar/token`, {
+    method: "POST",
+    headers: headersComToken(),
+    body: JSON.stringify({ obraIds: [true] }),
+  });
+  assert.strictEqual(tokenComIdInvalido.status, 400);
+
+  const consultaPermitida = await fetch(
+    `${baseUrl}/obras/${obraPermitida.id}`,
+    { headers: headersHotbar },
+  );
+  assert.strictEqual(consultaPermitida.status, 200);
+
+  const consultaNegada = await fetch(
+    `${baseUrl}/obras/${obraForaDaHotbar.id}`,
+    { headers: headersHotbar },
+  );
+  assert.strictEqual(consultaNegada.status, 403);
+
+  const progressoPermitido = await fetch(
+    `${baseUrl}/obras/${obraPermitida.id}`,
+    {
+      method: "PATCH",
+      headers: headersHotbar,
+      body: JSON.stringify({ temporadas: [{ numero: 1, episodios: 12, vistos: [1] }] }),
+    },
+  );
+  assert.strictEqual(progressoPermitido.status, 200);
+
+  const alteracaoNegada = await fetch(
+    `${baseUrl}/obras/${obraPermitida.id}`,
+    {
+      method: "PATCH",
+      headers: headersHotbar,
+      body: JSON.stringify({ title: "Título alterado" }),
+    },
+  );
+  assert.strictEqual(alteracaoNegada.status, 403);
+
+  const rotaNegada = await fetch(`${baseUrl}/obras`, {
+    headers: headersHotbar,
+  });
+  assert.strictEqual(rotaNegada.status, 401);
 });
 
 test("POST /obras deve criar uma obra", async () => {

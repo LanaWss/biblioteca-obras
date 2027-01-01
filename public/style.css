@@ -106,7 +106,10 @@
   --filtro-fundo-celular: none;
   --cor-textos-personalizada: #ffffff;
   --cor-titulos-personalizada: #ffffff;
-  --cor-conteudo-botoes-personalizada: #d3e7ff;
+  --cor-conteudo-botoes-personalizada: #111111;
+  --cor-textos-configurada: #ffffff;
+  --cor-titulos-configurada: #ffffff;
+  --cor-conteudo-botoes-configurada: #d3e7ff;
   --fonte-textos-personalizada: Arial, sans-serif;
   --cor-fundo-intermediaria-pc: #196cf3;
   --cor-fundo-intermediaria-celular: #0a0253;
@@ -150,7 +153,7 @@
 }
 
 header {
-  background-color: rgba(241, 217, 248, 0.5);
+  background-color: #f1d9f8;
   color: #272020;
   border-radius: 20px;
   padding: 20px;
@@ -476,7 +479,7 @@ body:not(.pagina-login) h4 {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 8px;
-  background: var(--cor-fundo-popup, var(--cor-fundo-intermediaria-pc));
+  background: #17448c;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
@@ -514,7 +517,7 @@ body:not(.pagina-login) h4 {
 .login-apresentacao > p {
   max-width: 310px;
   color: var(--cor-textos-personalizada);
-  opacity: 0.75;
+  opacity: 1;
   font-family: Arial, sans-serif;
   font-size: 15px;
   line-height: 1.6;
@@ -548,7 +551,7 @@ body:not(.pagina-login) h4 {
 
 .login-destaque small {
   color: var(--cor-textos-personalizada);
-  opacity: 0.6;
+  opacity: 1;
   font-size: 12px;
 }
 
@@ -569,7 +572,7 @@ body:not(.pagina-login) h4 {
 .login-cabecalho p {
   margin-bottom: 32px;
   color: var(--cor-textos-personalizada);
-  opacity: 0.8;
+  opacity: 1;
   font-family: Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5;
@@ -607,8 +610,8 @@ body:not(.pagina-login) h4 {
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 4px;
   outline: none;
-  color: var(--cor-textos-personalizada);
-  background: rgba(255, 255, 255, 0.12);
+  color: #17263a;
+  background: #ffffff;
   font: inherit;
   transition:
     border-color 0.2s,
@@ -616,8 +619,8 @@ body:not(.pagina-login) h4 {
 }
 
 .campo-login input::placeholder {
-  color: var(--cor-textos-personalizada);
-  opacity: 0.55;
+  color: #58616b;
+  opacity: 1;
 }
 
 .campo-login input:focus {
@@ -647,7 +650,7 @@ body:not(.pagina-login) h4 {
 .ajuda-login {
   margin: 0;
   color: var(--cor-textos-personalizada);
-  opacity: 0.8;
+  opacity: 1;
   font-family: Arial, sans-serif;
   font-size: 12px;
   line-height: 1.5;
@@ -715,7 +718,7 @@ body:not(.pagina-login) h4 {
 .login-rodape {
   margin-top: 28px;
   color: var(--cor-textos-personalizada);
-  opacity: 0.7;
+  opacity: 1;
   font-family: Arial, sans-serif;
   font-size: 11px;
   text-align: center;
@@ -732,7 +735,7 @@ body:not(.pagina-login) h4 {
   align-items: flex-start;
   gap: 9px;
   color: var(--cor-textos-personalizada);
-  opacity: 0.85;
+  opacity: 1;
   font-family: Arial, sans-serif;
   font-size: 12px;
   line-height: 1.5;
@@ -850,7 +853,7 @@ body:not(.pagina-login) h4 {
   padding-top: 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.35);
   color: var(--cor-textos-personalizada);
-  opacity: 0.8;
+  opacity: 1;
   font-size: 13px;
 }
 
@@ -1963,7 +1966,7 @@ body:not(.pagina-login) .cards .titulo-card h2[role="button"] {
   place-items: center;
   border: 2px solid #d5d8d8;
   border-radius: 50%;
-  color: #69717b;
+  color: #525252;
   background: #f4f0e8;
   object-fit: cover;
   font-size: 28px;
@@ -2062,7 +2065,7 @@ body:not(.pagina-login) .botao-ler {
 .opcoes-privacidade button {
   margin: 0;
   border: 2px solid transparent;
-  opacity: 0.65;
+  opacity: 1;
 }
 
 .opcoes-privacidade button[aria-pressed="true"] {
@@ -2071,7 +2074,7 @@ body:not(.pagina-login) .botao-ler {
 }
 
 .ajuda-privacidade {
-  color: #69717b;
+  color: #525252;
   font-size: 13px;
 }
 
@@ -2126,7 +2129,7 @@ body:not(.pagina-login) .botao-ler {
   flex: 0 0 34px;
   place-items: center;
   border-radius: 50%;
-  color: #69717b;
+  color: #525252;
   background: #e9f1ef;
   object-fit: cover;
 }
@@ -2144,7 +2147,7 @@ body:not(.pagina-login) .botao-ler {
 }
 
 .lista-vazia {
-  color: #69717b;
+  color: #525252;
   font-size: 14px;
 }
 
@@ -2170,7 +2173,7 @@ body:not(.pagina-login) .botao-ler {
   place-items: center;
   overflow: hidden;
   border-radius: 5px;
-  color: #69717b;
+  color: #525252;
   background: #e9f1ef;
 }
 
@@ -2187,7 +2190,7 @@ body:not(.pagina-login) .botao-ler {
 
 .obra-publica span {
   margin-top: 4px;
-  color: #69717b;
+  color: #525252;
   font-size: 14px;
 }
 
@@ -2256,7 +2259,7 @@ body:not(.pagina-login) .botao-ler {
 }
 
 .perfil-ajuda {
-  color: #69717b;
+  color: #525252;
   font-size: 12px;
   text-align: left;
 }
@@ -2358,7 +2361,7 @@ body:not(.pagina-login) .botao-ler {
 
 .organizar-instrucoes {
   margin: -8px 0 14px;
-  color: #69717b;
+  color: #525252;
   font-size: 13px;
   text-align: center;
 }
@@ -2395,7 +2398,7 @@ body:not(.pagina-login) .botao-ler {
 }
 
 .organizar-alca {
-  color: #69717b;
+  color: #525252;
   font-size: 22px;
   line-height: 1;
   text-align: center;
@@ -2625,7 +2628,7 @@ body:not(.pagina-login) .botao-ler {
 
 .catalogo-descricao {
   margin-bottom: 16px;
-  color: #69717b;
+  color: #525252;
   text-align: center;
 }
 
@@ -2675,7 +2678,7 @@ body:not(.pagina-login) .botao-ler {
 
 .resultado-catalogo-obra small {
   margin-top: 4px;
-  color: #69717b;
+  color: #525252;
 }
 
 .previsao-catalogo-obra {
@@ -4712,4 +4715,63 @@ body:not(.pagina-login) #popup-obter-obra .opcoes-progresso-catalogo button:hove
   #lista-obras {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+body:not(.pagina-login) header {
+  color: var(--cor-texto-cabecalho-legivel, #272020);
+}
+
+body:not(.pagina-login) header h1 {
+  color: var(--cor-titulo-cabecalho-legivel, #17263a) !important;
+}
+
+body:not(.pagina-login) header > p {
+  color: var(--cor-texto-cabecalho-legivel, #272020) !important;
+  opacity: 1;
+}
+
+.botao-link,
+.botao-link:hover {
+  color: var(--cor-link-personalizada-legivel, #17263a) !important;
+}
+
+.pagina-login .botao-link,
+.pagina-login .botao-link:hover {
+  color: #ffffff !important;
+}
+
+.cards .titulo-card,
+.cards .detalhes-card:not([hidden]) {
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.68);
+}
+
+body:not(.pagina-login) .cards button,
+body:not(.pagina-login) .cards [role="button"] {
+  color: var(--card-cor-conteudo-botoes-legivel, #111111) !important;
+  background-color: var(
+    --card-cor-botoes,
+    var(--cor-botoes-personalizada, var(--secundary-color))
+  ) !important;
+}
+
+body:not(.pagina-login) .cards .titulo-card h2[role="button"] {
+  color: var(--card-cor-texto-legivel, #ffffff) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.cards .titulo-card h2,
+.cards .detalhes-card h3 {
+  color: var(--card-cor-texto-legivel, #ffffff) !important;
+}
+
+.cards .detalhes-card p,
+.cards .detalhes-card span,
+.cards .status-card {
+  color: var(--card-cor-texto-progresso-legivel, #ffffff) !important;
+}
+
+.cards .status-card {
+  background-color: rgba(0, 0, 0, 0.72);
 }

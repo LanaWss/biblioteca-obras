@@ -18,6 +18,7 @@ import android.util.Log;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.media.app.NotificationCompat.MediaStyle;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -40,7 +41,8 @@ final class HotbarNotificationManager {
     private static final int NOTIFICATION_ID = 73102;
     private static final String PREFERENCES = "hotbar-notification";
     private static final String SAVED_PAYLOAD = "payload";
-    private static final String SAVED_AUTH_TOKEN = "auth-token";
+    private static final String SAVED_HOTBAR_TOKEN = "hotbar-token";
+    private static final String LEGACY_AUTH_TOKEN = "auth-token";
     private static final int MAX_IMAGE_BYTES = 4 * 1024 * 1024;
     private static final int MAX_NOTIFICATION_IMAGE_DIMENSION = 320;
     private static final int MAX_API_RESPONSE_BYTES = 12 * 1024 * 1024;
@@ -118,7 +120,8 @@ final class HotbarNotificationManager {
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .edit()
             .remove(SAVED_PAYLOAD)
-            .remove(SAVED_AUTH_TOKEN)
+            .remove(SAVED_HOTBAR_TOKEN)
+            .remove(LEGACY_AUTH_TOKEN)
             .apply();
     }
 
@@ -143,8 +146,15 @@ final class HotbarNotificationManager {
             Context.MODE_PRIVATE
         );
         String savedPayload = preferences.getString(SAVED_PAYLOAD, null);
-        String authToken = preferences.getString(SAVED_AUTH_TOKEN, null);
-        if (savedPayload == null || authToken == null || authToken.isEmpty()) {
+        String hotbarToken = preferences.getString(SAVED_HOTBAR_TOKEN, null);
+        if (hotbarToken == null || hotbarToken.isEmpty()) {
+            hotbarToken = preferences.getString(LEGACY_AUTH_TOKEN, null);
+        }
+        if (
+            savedPayload == null ||
+            hotbarToken == null ||
+            hotbarToken.isEmpty()
+        ) {
             throw new IllegalStateException("Sessão da hotbar indisponível.");
         }
 
@@ -177,7 +187,7 @@ final class HotbarNotificationManager {
                 "GET",
                 obraIds.getString(nextIndex),
                 null,
-                authToken
+                hotbarToken
             );
             updateNotificationFromWork(
                 payload,
@@ -188,7 +198,7 @@ final class HotbarNotificationManager {
             return;
         }
 
-        JSONObject obra = requestWork("GET", obraId, null, authToken);
+        JSONObject obra = requestWork("GET", obraId, null, hotbarToken);
         JSONObject update = criarAtualizacaoProgresso(obra, action);
         JSONArray obraIds = payload.optJSONArray("obraIds");
         int total = obraIds == null ? 1 : Math.max(1, obraIds.length());
@@ -202,7 +212,7 @@ final class HotbarNotificationManager {
             return;
         }
 
-        JSONObject resultado = requestWork("PATCH", obraId, update, authToken);
+        JSONObject resultado = requestWork("PATCH", obraId, update, hotbarToken);
         if (resultado.has("temporadas")) {
             obra.put("temporadas", resultado.get("temporadas"));
         }
@@ -268,13 +278,18 @@ final class HotbarNotificationManager {
     private void savePayload(JSONObject data) {
         try {
             JSONObject stored = new JSONObject(data.toString());
-            String authToken = stored.optString("authToken", "");
-            if (!authToken.isEmpty()) {
+            String hotbarToken = stored.optString("hotbarToken", "");
+            if (hotbarToken.isEmpty()) {
+                hotbarToken = stored.optString("authToken", "");
+            }
+            if (!hotbarToken.isEmpty()) {
                 context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                     .edit()
-                    .putString(SAVED_AUTH_TOKEN, authToken)
+                    .putString(SAVED_HOTBAR_TOKEN, hotbarToken)
+                    .remove(LEGACY_AUTH_TOKEN)
                     .apply();
             }
+            stored.remove("hotbarToken");
             stored.remove("authToken");
             String image = stored.optString("image", "");
             if (image.startsWith("data:")) {
@@ -317,7 +332,6 @@ final class HotbarNotificationManager {
             builder.setLargeIcon(cover);
         }
         builder
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(progress))
             .addAction(
                 R.drawable.ic_hotbar_previous,
                 context.getString(R.string.hotbar_action_previous),
@@ -337,6 +351,9 @@ final class HotbarNotificationManager {
                 R.drawable.ic_hotbar_next,
                 context.getString(R.string.hotbar_action_next),
                 pendingIntent(data, "hotbar-next")
+            )
+            .setStyle(
+                new MediaStyle().setShowActionsInCompactView(1, 2)
             );
 
         notifications.notify(NOTIFICATION_ID, builder.build());
