@@ -4775,3 +4775,330 @@ body:not(.pagina-login) .cards .titulo-card h2[role="button"] {
 .cards .status-card {
   background-color: rgba(0, 0, 0, 0.72);
 }
+
+/* Ajustes finais de responsividade e identidade visual no celular */
+@media (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body:not(.pagina-login) {
+    width: auto;
+    margin: 6px;
+  }
+
+  header,
+  .barra-ferramentas,
+  .campo-busca,
+  .campo-busca input {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #lista-obras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 0 2px 16px;
+    box-sizing: border-box;
+  }
+
+  #lista-obras > .cards {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  #lista-obras .cards img {
+    display: block;
+    width: min(100%, 160px);
+    max-width: 100%;
+    height: clamp(105px, 30vw, 150px) !important;
+    max-height: 150px;
+    object-fit: contain;
+  }
+
+  #lista-obras .cards .titulo-card,
+  #lista-obras .cards .detalhes-card,
+  #lista-obras .cards .progresso-tipo-card,
+  #lista-obras .cards .acoes-rapidas-card,
+  #lista-obras .cards .botoes-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #lista-obras .cards .titulo-card h2,
+  #lista-obras .cards .cabecalho-tipo-card h3 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #lista-obras .cards .acoes-rapidas-card {
+    gap: 6px;
+  }
+
+  #lista-obras .cards .acoes-rapidas-card .botao-visto,
+  #lista-obras .cards .acoes-rapidas-card .botao-notificar {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+
+  #lista-obras .cards .botoes-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  #lista-obras .cards .botoes-card > button,
+  #lista-obras .cards .botoes-card > a,
+  #lista-obras .cards .botao-ler {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 36px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 6px 3px !important;
+    font-size: clamp(9px, 2.7vw, 12px);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .barra-ferramentas > button {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Todos os pop-ups respeitam a área útil do aparelho. */
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding:
+      calc(10px + env(safe-area-inset-top, 0px))
+      calc(10px + env(safe-area-inset-right, 0px))
+      calc(10px + env(safe-area-inset-bottom, 0px))
+      calc(10px + env(safe-area-inset-left, 0px));
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) > .popup-shell {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+    max-height: calc(
+      100dvh - 20px - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    margin: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) > .popup-shell > div {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-height: calc(
+      100dvh - 40px - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    padding: 16px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+    color: var(--cor-textos-personalizada) !important;
+    background: var(--cor-fundo-popup, var(--cor-fundo-intermediaria-celular)) !important;
+  }
+
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) .popup-shell h1,
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) .popup-shell h2,
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) .popup-shell p,
+  :is(
+    #popup-criar,
+    #popup-editar,
+    #popup-organizar,
+    #popup-obter-obra,
+    #popup-perfil,
+    #popup-amigos,
+    #popup-biblioteca-amigo,
+    #popup-lista-itens,
+    #popup-configuracao-card,
+    #popup-detalhe-obra-publica,
+    #popup-progresso,
+    #popup-filtros,
+    #popup-atualizacoes,
+    #popup-escolha-visto,
+    #popup-escolha-avanco,
+    #popup-escolha-link,
+    #popup-configurar-notificacao,
+    #popup-lista-notificacoes,
+    #popup-hotbar
+  ) .popup-shell label {
+    color: var(--cor-textos-personalizada) !important;
+  }
+
+  #popup-lista-notificacoes .item-notificacao {
+    color: var(--cor-textos-personalizada) !important;
+    background: color-mix(in srgb, var(--cor-fundo-intermediaria-celular) 82%, transparent) !important;
+    border-color: color-mix(in srgb, var(--cor-textos-personalizada) 28%, transparent);
+  }
+
+  #popup-lista-notificacoes .item-notificacao h3,
+  #popup-lista-notificacoes .item-notificacao p {
+    color: var(--cor-textos-personalizada) !important;
+  }
+
+  .popup-fechar {
+    z-index: 5;
+  }
+}
